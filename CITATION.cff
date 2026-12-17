@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these results or their formalization, please cite the paper."
+title: "Near-Optimal Quadratic De Morgan Frege Lower Bounds, Superlinear Boolean Bounds at Arbitrarily Slow Degree Growth, and Real/Complex Polynomial Hierarchy Separation and Collapse"
+type: software
+authors:
+  - family-names: Gray
+    given-names: Jason
+version: "1.0"
+preferred-citation:
+  type: manuscript
+  title: "Near-Optimal Quadratic De Morgan Frege Lower Bounds, Superlinear Boolean Bounds at Arbitrarily Slow Degree Growth, and Real/Complex Polynomial Hierarchy Separation and Collapse"
+  authors:
+    - family-names: Gray
+      given-names: Jason
+  year: 2026

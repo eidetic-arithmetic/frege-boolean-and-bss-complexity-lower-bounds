@@ -1,0 +1,678 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=Navy,citecolor=Navy,urlcolor=Accent]{hyperref}
+
+\definecolor{Navy}{HTML}{16324F}
+\definecolor{Accent}{HTML}{1E6091}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\newcommand{\Perm}{\mathrm{Perm}}
+\newcommand{\HC}{\mathrm{HC}}
+\DeclareMathOperator{\borderSize}{border\text{-}size}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\emergencystretch}{2em}
+
+\title{\bfseries Near-Optimal Quadratic De Morgan Frege Lower Bounds,\\
+Superlinear Boolean Bounds at Arbitrarily Slow Degree Growth,\\
+and Real/Complex Polynomial Hierarchy Separation and Collapse}
+\author{Jason Gray\thanks{Assisted by OpenAI Astra and Anthropic Claude.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish three families of complexity lower bounds and structural theorems across propositional proof complexity, unrestricted Boolean circuit complexity, and algebraic Blum--Shub--Smale (BSS) complexity:
+\begin{enumerate}[label=\textup{(\Roman*)}, leftmargin=2.2em, itemsep=2pt]
+  \item \textbf{De Morgan Frege Lower Bounds \& Tight Tradeoffs.} For Tseitin parity contradictions on $n$-vertex bounded-degree expanders, any De Morgan Frege refutation with $L$ lines of which $b$ distinct lines exceed size $S \in [n, n^2]$ satisfies $S(b+1)t(1+\log(n/t))^2 \ge c n^2$ whenever $t = \lceil\log(n+L)\rceil + b \le n$. Consequently, a linear formula cap $S \le C_0 n$ forces fully exponential length $\exp(\Omega_{C_0}(n))$, general caps force $\log(n+L) = \Omega(n^2/(S(1+\log(S/n))^2))$, and uncapped proofs require total written size $\Omega(n^2\log\log n / \log^3 n)$. On fixed-dimensional Hamming graphs of $N$ edges, direct routing removes all logarithmic losses, yielding the tight length--size tradeoff $\log L = \Theta(N^2/S + \log N)$ throughout $N \le S \le N^2$ and uncapped size $\Omega(N^2\log\log N/\log N)$. Using a positive Stieltjes derivative transport calculus, proofs with dyadically admissible paths obey $\sum_F s(F)^p \ge c_{B,\beta,p} N^{2p}$ for every fixed $p \ge 1$, and arbitrary proof trees obey the same $p$-th moment bound under a padded cost $C(F) \le |F|_{\text{leaves}}(1+2\gamma)^{\max_\ell d(\ell)}$, where $d(\ell)$ is the depth of leaf $\ell$ in the formula tree.
+  \item \textbf{Superlinear Unrestricted Boolean Circuit Lower Bounds at Slowly Growing Degree.} Combining OpenAI's November~24, 2026 tensor-volume and ports-dichotomy theorems with common binary linear seeds and multi-layer sparse butterfly routing, we construct explicit polynomial-time homogeneous set-multilinear Boolean polynomials on $n$ variables of degree $O((\log\log n)^{1-\varepsilon})$ requiring $\Omega(n(\log\log n)^\gamma)$ trivalent $\F_3$-volume and unrestricted binary Boolean gates at \emph{every} sufficiently large $n$. For any polynomial-time degree schedule $d_0 \le d(n) \le \log n$, an explicit degree-$\le d(n)$ family requires $\Omega(n d(n)^c)$ unrestricted gates infinitely often. Moreover, an exact \emph{fixed-degree quartic dichotomy} holds: either one explicit homogeneous set-multilinear quartic requires superlinear Boolean size infinitely often, or every divergent degree schedule $d(n) \le \log n$ computable in polynomial time on unary input achieves $\Omega(n d(n)^c)$ size at \emph{all} sufficiently large lengths.
+  \item \textbf{BSS $\PH_\R/\PH_\C$ Separation, Universal Quartic Collapse, \& Uniform Compilation.} Any real $k$-block first-order formula of size $s$ defining the graph of a degree-$D$ real polynomial $f$ (even with $f(x)$ merely isolated at one generic input) forces complex arithmetic border size $\borderSize(f) \le (s+D+2)^{C(k+1)}$, proved via continuous polynomial games, Clarke generalized gradients, Hermite jet regularization, and Taylor-lift transfer. Combined with OpenAI's November~24, 2026 border-circuit lower bound, every $k$-block real or complex formula of size $s$ recognizing the permanent $\Perm_N$ or Hamiltonian cycle $\HC_N$ graph obeys $(k+1)\log(s+N+2) \ge c\log^2 N/(\log\log N)^2$; thus polynomial size requires $\Omega(\log N/(\log\log N)^2)$ quantifier blocks and $\Perm, \HC \notin \PH_\R \cup \PH_\C$. Conversely, sample stability yields a single universal quartic test $y = f(x) \iff \forall z \in \R^t,\; \sum_i q_i(x,y,z)^2 > 0$, collapsing nonuniform $\PH_\R$ to $\coNP_\R$ on polynomial graphs, while explicit avoidance tuples compile any positive-measure partial existential verifier uniformly into a total universal quartic without real advice.
+\end{enumerate}
+In Lean~4.36.0 with Mathlib~v4.36.0 (\texttt{Lean/FregeBooleanBSSBounds.lean}), we machine-check the downstream quantitative, analytic, and logical reductions across all three pillars---covering logarithmic interface inversion, rank summation, Stieltjes transport inequalities, padded-tree induction, batch-compression contradictions, the quartic dichotomy, the linear-in-blocks recurrence, hierarchy separation, universal quartic characterization, and contamination-robust compiler soundness/completeness---conditional on typed interfaces packaging OpenAI's theorems and this paper's geometric, routing, compression, and extraction engines, and depending only on standard Lean axioms.
+\end{abstract}
+
+\tableofcontents
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+\subsection{Main Results}
+
+This paper presents a unified account of three interconnected complexes of lower bounds and structural collapses: (I)~near-optimal quadratic De Morgan Frege lower bounds and tight length--size tradeoffs for Tseitin contradictions, (II)~superlinear unrestricted Boolean circuit lower bounds for explicit set-multilinear polynomials of arbitrarily slowly growing degree together with a fixed-degree quartic dichotomy, and (III)~alternation extraction, separation of the permanent and Hamiltonian cycle from the real and complex Blum--Shub--Smale polynomial hierarchies $\PH_\R$ and $\PH_\C$, and nonuniform and uniform collapse of constant-block real polynomial graph tests to a single universal quartic.
+
+\medskip
+\noindent\textbf{Pillar I: De Morgan Frege Lower Bounds and Tight Length--Size Tradeoffs.}
+A De Morgan Frege system consists of any fixed finite complete (or merely sound) set of propositional rule schemes over binary $\wedge, \vee$ and unary $\neg$ with uniform formula substitution. Proofs are directed acyclic graphs of lines with unrestricted reuse; each line is a formula tree whose size counts every node occurrence. For a connected loopless graph $G$ with vertex charges $\beta \in \F_2^{V(G)}$ of odd total sum ($\sum_v \beta_v = 1$), the Tseitin parity contradiction \cite{Tseitin1968,Urquhart1987} asserts that the edge bits $x \in \F_2^{E(G)}$ satisfy $\sum_{e \ni v} x_e = \beta_v$ at every vertex $v$.
+
+\begin{theorem}[Expander Frege Large-Line Distribution, Tradeoff, and Uncapped Size]\label{thm:intro-expander}
+Fix a bounded-degree expander family $G_n$ on $n$ vertices (maximum degree $\Delta$, edge expansion at least $c_G > 0$) with odd vertex charges, and fix any finite collection of sound De Morgan Frege schemes. There exist constants $c, c', c'' > 0$ such that for all sufficiently large $n$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em, itemsep=2pt]
+  \item \textup{(Large-line interface.)} For every threshold $S \in [n, n^2]$ and every refutation (or proof of the negated conjunction of the clauses) with $L$ lines of which $b$ syntactically distinct lines exceed $S$ nodes, putting $t = \lceil\log(n+L)\rceil + b$, whenever $t \le n$ one has
+  \begin{equation}\label{eq:intro-expander-interface}
+    S(b+1)\,t\,\big(1+\log(n/t)\big)^2 \ge c\,n^2.
+  \end{equation}
+  \item \textup{(Length--size tradeoff \& exponential length at linear cap.)} If every line has size at most $S \in [n, n^2]$, then $\log(n+L) \ge c'\,n^2 / \big(S(1+\log(S/n))^2\big)$. In particular, for every fixed $C_0 \ge 1$, a linear cap $S \le C_0 n$ forces fully exponential length $L = \exp(\Omega_{C_0}(n))$, matching the $\exp(O(n))$ upper bound in ordinary complete Frege.
+  \item \textup{(Uncapped total written size.)} Without any cap on line sizes or length, total written proof size is at least $c''\,n^2\log\log n / \log^3 n$, and every polynomial-length proof contains a single line of size $\Omega(n^2/\log^3 n)$.
+\end{enumerate}
+\end{theorem}
+
+Replacing bounded-degree expanders by fixed-dimensional Hamming graphs $[q]^D$ ($N = q^{D+1} = \Theta_D(|E|)$) with balanced expanded parity premises eliminates the logarithmic routing loss completely:
+
+\begin{theorem}[Tight Hamming Tradeoff and Stieltjes Moment Bounds]\label{thm:intro-hamming}
+Fix an integer $D \ge 1$ and consider the odd-charge parity contradiction on the Hamming graph $[q]^D$ with $N = q^{D+1}$ and balanced expanded vertex-parity premises.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em, itemsep=2pt]
+  \item \textup{(Exact length--size tradeoff.)} Throughout $N \le S \le N^2$, every De Morgan Frege refutation with at most $S$ nodes per line satisfies $\log L \ge c(N^2/S + \log N)$, and conversely ordinary complete Frege admits refutations with $O(S)$ nodes per line and $\log L = O(N^2/S + \log N)$. In particular, the minimum achievable maximum line size at polynomial length is $\Theta(N^2/\log N)$.
+  \item \textup{(Profile \& uncapped total size.)} With $b$ distinct lines exceeding $S \in [N,N^2]$ and $t = \lceil\log(N+L)\rceil + b \le N$, one has $S(b+1)t \ge c N^2$. Uncapped proofs require total written size $\Omega(N^2\log\log N/\log N)$.
+  \item \textup{(Dyadic path-admissible moments \& padded arbitrary-tree bound.)} Call a formula line $(B,\beta)$-admissible if, after pushing negations to leaves and flattening maximal associative runs, every root-to-leaf path visits at most $B(N^2/t)^\beta$ nodes with leaf count in $[t,2t)$ for each dyadic $t \ge 1$. For any fixed $0 < \beta < 1/9$, $B > 0$, and real $p \ge 1$, every proof with admissible lines satisfies $\sum_{F \text{ distinct}} s(F)^p \ge c_{B,\beta,p} N^{2p}$. Without any tree-shape restriction, for any $0 < \gamma < 1/4$ and $p \ge 1$, the recursively doubled padded cost $C(F) \le |F|_{\text{leaves}}(1+2\gamma)^{\max_\ell d(\ell)}$ (with $d(\ell)$ the depth of leaf $\ell$ in the formula tree) satisfies $\sum_F C(F)^p \ge c_{p,\gamma} N^{2p}$. In particular, any balanced proof of total size $O(N^2)$ contains a single line of $\Omega(N^2)$ leaves.
+\end{enumerate}
+\end{theorem}
+
+\medskip
+\noindent\textbf{Pillar II: Superlinear Unrestricted Boolean Circuit Lower Bounds at Slowly Growing Degree.}
+In this section logarithms are base $2$. A trivalent tensor network over $\F_3$ has binary wires and vertex tensors of arity at most $3$ (summing over internal indices); its volume counts vertices and wires. Every unrestricted binary Boolean circuit of size $s$ on $n$ bits compiles to a trivalent $\F_3$-network for its $\{0,1\}$-table of volume $O(n+s)$, so volume lower bounds imply unrestricted binary Boolean circuit lower bounds directly.
+
+\begin{theorem}[Slowly Growing Degree, All-Large-Length Bounds, and Quartic Dichotomy]\label{thm:intro-boolean}
+Assume OpenAI's November~24, 2026 tensor-volume and ports-dichotomy theorems \cite{OpenAINineFourths2026,OpenAIPerm2026,OpenAIEuclidean2026}.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em, itemsep=2pt]
+  \item \textup{(All-large-length superlinear bound at sub-iterated-log degree.)} There exist absolute constants $\gamma, \varepsilon > 0$ and a polynomial-time family of homogeneous set-multilinear Boolean polynomials over $\F_2$ on $n$ bits of degree $O((\log\log n)^{1-\varepsilon})$ requiring $\Omega(n(\log\log n)^\gamma)$ trivalent $\F_3$-volume and unrestricted binary Boolean gates at \emph{every} sufficiently large $n$.
+  \item \textup{(Arbitrarily slow degree growth.)} There exist absolute constants $c > 0$ and $d_0 \in \mathbb{N}$ such that for every integer schedule $d(n)$ computable in polynomial time on unary input with $d_0 \le d(n) \le \log n$ for large $n$ (no monotonicity required), there is an explicit polynomial-time family of homogeneous set-multilinear Boolean polynomials of degree at most $d(n)$ requiring trivalent $\F_3$-volume and unrestricted binary Boolean size at least $n\,d(n)^c$ at infinitely many lengths $n$.
+  \item \textup{(Fixed-degree quartic dichotomy.)} At least one of the following holds simultaneously for trivalent $\F_3$-volume and unrestricted binary Boolean circuit size:
+  \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item[\textup{(a)}] One explicit polynomial-time homogeneous set-multilinear quartic family (Section~\ref{sec:quartic-dichotomy}) has size divided by $n$ tending to infinity along a subsequence; or
+    \item[\textup{(b)}] There exists an absolute $c > 0$ such that for every divergent degree schedule $d(n) \to \infty$ computable in polynomial time on unary input with $d(n) \le \log n$, an explicit polynomial-time homogeneous set-multilinear family of degree at most $d(n)$ requires size at least $n\,d(n)^c$ at \emph{every} sufficiently large length $n$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\medskip
+\noindent\textbf{Pillar III: BSS Alternation Extraction, $\PH_\R/\PH_\C$ Separation, and Universal Quartic Collapse.}
+Over the ordered real field $\R$, a prenex first-order formula with $k$ quantifier blocks and size $s$ has a matrix consisting of a Boolean circuit of sign tests ($g > 0$, $g = 0$, $g < 0$) on division-free binary arithmetic circuits with arbitrary real constants; size $s$ counts variables, arithmetic and Boolean gates, and tests with sharing. For a degree-$D$ polynomial $f$, $\borderSize(f)$ denotes the minimal size $b$ such that $f$ lies in the complex Zariski closure of outputs (truncated at degree $D$) of size-$b$ complex arithmetic circuits.
+
+\begin{theorem}[Alternation Extraction, $\PH_\R/\PH_\C$ Separation, and Quartic Collapse]\label{thm:intro-bss}
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em, itemsep=2pt]
+  \item \textup{(Linear-in-blocks alternation extraction.)} There is an absolute constant $C > 0$ such that if a real polynomial $f$ of degree $D$ has its graph $y = f(x)$ defined on a nonempty Euclidean open set (or merely has $f(x)$ isolated among permitted outputs at one real tuple $x$ algebraically independent over the coefficients of $f$ and the formula) by a real $k$-block formula of size $s$, then
+  \begin{equation}\label{eq:intro-extraction}
+    \borderSize(f) \le (s + D + 2)^{C(k+1)}.
+  \end{equation}
+  \item \textup{(Separation from $\PH_\R$ and $\PH_\C$.)} Assume OpenAI's November~24, 2026 border-circuit lower bound \cite[Theorem~1.1]{OpenAIPerm2026}. For both the permanent $\Perm_N$ and directed Hamiltonian cycle $\HC_N$ of order $N$, every $k$-block real or complex formula of size $s$ recognizing its graph obeys
+  \begin{equation}\label{eq:intro-bss-tradeoff}
+    (k+1)\log(s + N + 2) \ge c\,\frac{\log^2 N}{(\log\log N)^2}
+  \end{equation}
+  for a constant $c > 0$ and all large $N$. At polynomial size, $k(N) = \Omega(\log N / (\log\log N)^2)$ quantifier blocks are required; hence the exact graph languages of $\Perm$ and $\HC$ lie outside $\PH_\R$ and $\PH_\C$ in the Blum--Shub--Smale models \cite{BSS1989,BCSS1998}, even with nonuniform polynomial-size tests and arbitrary constants, despite admitting polynomial-length formulas with growing alternation.
+  \item \textup{(Universal quartic converse \& nonuniform collapse.)} Every real polynomial $f$ of degree $D$ in $m$ variables with $\borderSize(f) \le b$ admits real quadratic polynomials $q_1,\dots,q_r$ (total variables, equations, and size $\poly(b+m+D+2)$) such that for all $x \in \R^m$ and $y \in \R$,
+  \begin{equation}\label{eq:intro-quartic}
+    y = f(x) \quad\Longleftrightarrow\quad \forall z \in \R^t,\;\; \sum_{i=1}^r q_i(x,y,z)^2 > 0.
+  \end{equation}
+  Consequently, on polynomial families of polynomially bounded arity and degree, polynomial complex border size, nonuniform constant-block $\PH_\R$ graph recognition, and polynomial-size universal quartic tests are all equivalent (collapsing nonuniform $\PH_\R$ to $\coNP_\R$ on polynomial graphs). For integral targets of $L$-bit coefficients, binary advice of length $\poly(b+m+D+L+2)$ suffices, placing their integer graphs in $\exists\R/\mathrm{poly} \cap \mathrm{co}\exists\R/\mathrm{poly}$.
+  \item \textup{(Uniform partial-to-total compilation.)} Given the syntax of any real existential verifier $G(x,y)$ of size $s$ and a unary degree bound $D$ such that $\{x : G(x,f(x))\}$ has positive Lebesgue measure while $\{x : \exists y \ne f(x),\, G(x,y)\}$ has measure zero, a Turing machine running in time $\poly(s+m+D+2)$ constructs a total universal quartic test \eqref{eq:intro-quartic} for $y = f(x)$ everywhere using only the new constants $0, \pm 1$ and no real advice.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Unifying Methodological Themes}
+
+Although the three pillars operate in propositional proof complexity, finite-field tensor networks, and real algebraic geometry, they share a common structural principle: \emph{extracting finite local algebraic invariants that survive composition without paying per-step global blowup}.
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item In Pillar~I, instead of amplifying each intermediate formula separately, a single multivariate central-binomial series $A_{i,b}(T)$ truncated at a common order $l$ certifies simultaneous local Boolean supports for an entire list of $O(t)$ small pieces, while the positive Stieltjes pencil representation transports normalized resistances and their logarithmic derivatives $-v g'(v)$ across formula scales.
+  \item In Pillar~II, instead of sorting long address tags inside every compressed local contraction, a single common binary linear seed supplies surjective random-access bits across every sparse wiring pattern, and sparse butterfly routing breaks long row matchings into short-list blocks, driving an affine contraction $x_{\text{next}} \le q x + B$ that contradicts OpenAI's exact batch volume lower bound.
+  \item In Pillar~III, instead of eliminating real quantifiers globally (which incurs doubly exponential blowup), alternating real quantifiers are compiled into continuous polynomial games whose Clarke critical trees yield a square polynomial system of size $(s+D+2)^{O(k+1)}$; Hermite jet regularization makes the system simple over a Puiseux extension, allowing a Taylor-series lift to extract a complex border circuit directly. Conversely, hitting-set sample stability turns border approximation into a single pointwise universal inequality and hence a single universal sum-of-squares quartic test.
+\end{itemize}
+
+% ==============================================================================
+\section{Pillar I: De Morgan Frege Lower Bounds, Tight Hamming Tradeoffs, and Stieltjes Transport}
+\label{sec:frege}
+% ==============================================================================
+
+\subsection{Signed Fourier Quotients, Damped Scattering Amplitudes, and Joint Truncation}
+\label{sec:frege-setup}
+
+Let $G = (V, E)$ be a connected loopless graph on $n$ vertices with edge expansion at least $c_G > 0$ (meaning $|\delta U| \ge c_G |U|$ whenever $|U| \le n/2$) and odd total vertex charge $\sum_{v \in V} \beta_v = 1 \pmod 2$. On the Boolean cube $\F_2^E$, the Fourier characters $X_S(x) = (-1)^{\sum_{e \in S} x_e}$ multiply by symmetric difference $S \triangle T$. Identify edge sets modulo cuts $\delta U$; each coset $g$ has a chosen minimum-cardinality representative $R_g$. For any degree budget $L_{\deg}$ satisfying $10 L_{\deg} / c_G < n$, define the real Hilbert space $\mathcal{H}_{G, L_{\deg}}$ with orthonormal basis $\{e_g : |R_g| \le L_{\deg}\}$. For any edge set $S$ with $|S| \le L_{\deg}$, expansion and connectivity guarantee a unique vertex set $U$ with $|U| \le 2 L_{\deg}/c_G$ and $S \triangle R_g = \delta U$; define the signed character vector
+\[
+  [S]_G = (-1)^{\sum_{v \in U} \beta_v} e_g, \qquad 1 = [\emptyset]_G.
+\]
+Within total degree $L_{\deg}$, the multiplication rule $[S]_G [T]_G = [S \triangle T]_G$ is well-defined, commutative, associative, symmetric with respect to the inner product, and isometric for single-character shifts; moreover, every vertex star $E_v = \delta\{v\}$ evaluates to $(-1)^{\beta_v} 1$. Any phase-query computation of at most $J \le L_{\deg}$ queries (alternating input-independent unitaries/contractions with diagonal phase queries multiplying each work coordinate by an edge character $[e]_G$ or $1$) preserves Hilbert norm $\le 1$ on $1$, and any polynomial identity of degree $\le L_{\deg}$ valid on the Boolean cube $\F_2^E$ holds identically on $\mathcal{H}_{G, L_{\deg}}$ by multilinearization.
+
+\paragraph{Damped electrical-network scattering amplitudes.}
+Push negations down to leaves in every De Morgan formula tree (storing both polarities of each subformula). For a tree $v$ with $s_v \le s$ leaves (counted with multiplicity) and damping parameter $0 < \theta \le 1/(8\sqrt{s})$, assign resistance $\theta$ to a true leaf and $\theta^{-1}$ to a false leaf, and propagate recursively by weighted series/parallel composition (following the electrical-network view of formula evaluation \cite{Ambainis2010,Reichardt2011}):
+\begin{equation}\label{eq:res-rec}
+  r_v = a_1 r_1 + a_2 r_2 \quad (\mathrm{AND}), \qquad
+  r_v^{-1} = a_1 r_1^{-1} + a_2 r_2^{-1} \quad (\mathrm{OR}), \qquad
+  a_i = \sqrt{s_i / s_v}.
+\end{equation}
+On every ordinary Boolean input, induction yields $r_v \le \theta\sqrt{s_v}$ if $v$ is true and $r_v^{-1} \le \theta\sqrt{s_v}$ if $v$ is false. Passing to the scattering bias $q_v = (1 - r_v)/(1 + r_v)$ (which negates under De Morgan duality), the leaf biases are $\rho w_i$ with $\rho = (1-\theta)/(1+\theta)$ and $w_i = \pm 1$, and at every AND gate
+\begin{equation}\label{eq:bias-gate}
+  (1 - q_v)(1 + q_1)(1 + q_2) = (1 + q_v)\big(a_1(1 - q_1)(1 + q_2) + a_2(1 - q_2)(1 + q_1)\big).
+\end{equation}
+Scaling each leaf resistance by the path product $l_i$ of internal factors $a_j^{\pm 1}$ yields an unscaled series--parallel network with terminal port $0$ and one port per leaf. Let $\mathcal{V}$ be the subspace of normalized port potential drops induced by vertex potentials; then the orthogonal reflection $U = I - 2\operatorname{proj}_{\mathcal{V}} = \bigl(\begin{smallmatrix} A & B \\ C & D \end{smallmatrix}\bigr)$ maps incoming to outgoing scattering waves, and with $W = \diag(w_i)$ we obtain the exact Neumann expansion
+\[
+  q_v = A + B\rho W(I - D\rho W)^{-1} C = \sum_{j \ge 0} \rho^j q_{v,j},
+\]
+where each $q_{v,j}$ is a real scalar amplitude of at most $j$ phase queries. Feeding $T$ time slots with geometric weights $h_j = \sqrt{1-\rho^2}\rho^j$ ($0 \le j < T$) produces the $T$-query amplitude $b_v = \sum_{a=0}^{T-1}(\rho^a - \rho^{2T-a})q_{v,a}$, whose gate residual in \eqref{eq:bias-gate} on any unit vector of starting degree $\le L_{\deg} - 3T$ has norm at most $100(T+1)^3\rho^T$. Setting $\xi_v = (1 + q_v)/2$ and $u_v = \xi_v(1-\xi_v)$, a positive sum-of-squares leakage comparison $u_v \preceq p_v$ gives $\|[u_v^j]_J\|^2 \le s \cdot 1000^{-2j} + O(s e^{-100l})$ for delay truncation $J = \lceil B'\sqrt{s}\,t\rceil$ and $l \le j \le 3l$.
+
+\paragraph{Joint truncation with one accuracy budget.}
+To interpret an entire list $I$ of $|I| = O(t)$ small formula labels simultaneously without paying a separate amplification budget per label, define for each label $i$ and proposed bit $b \in \{0,1\}$ the formal power series
+\begin{equation}\label{eq:joint-series}
+  A_{i,b}(T) = \frac{1}{2}\left(1 + (2b-1)(2\xi_i - 1)\sum_{j \ge 0}\binom{2j}{j} u_i^j T^j\right).
+\end{equation}
+For any assignment $z \in \{0,1\}^I$, let $P_z$ be the sum of the coefficients of $T^0, \dots, T^{l-1}$ in $\prod_{i \in I} A_{i,z_i}(T)$, and set $V_z = [P_z]_J$. Since $A_{i,0}(T) + A_{i,1}(T) = 1$ identically, the vectors $V_z$ marginalize \emph{exactly} onto every sublist. Because $\sum_{j \ge 0} \binom{2j}{j} u_i^j T^j = (1 - 4T u_i)^{-1/2}$, both bit choices satisfy the formal identity
+\[
+  A_{i,b}(T)^2 - A_{i,b}(T) = -A_{i,b}(T) A_{i,1-b}(T) = (T - 1)\frac{u_i}{1 - 4 T u_i}.
+\]
+Telescoping over $i \in I$ shows that every difference $P_z P_y - \mathbf{1}_{z=y} P_z$ is a sum of terms of the form $-[T^{l-1}]B(T)$ (all of $u$-degree $l$ with coefficients $\le 4^{l-1}$) plus cross terms of order $\ge l$. By Cauchy--Schwarz and random-walk symmetrization on multi-indices $\alpha$ ($l \le |\alpha| \le 3l$), the mixed monomials obey $\|[u^\alpha]_J\| \le \sqrt{s}\,1000^{-|\alpha|} + O((s+l)e^{-49l})$. Counting weak compositions gives $\binom{3l + O(t)}{O(t)} = \exp\bigl(O(\frac{\log B}{B}\,l)\bigr)$ terms for $l = 2\lceil Bt\rceil$ (strictly dominated by $1000^{-l}$ for large fixed $B$), yielding approximate idempotence and orthogonality
+\begin{equation}\label{eq:idem}
+  \|V_z V_y - \mathbf{1}_{z=y} V_z\| \le e^{-c_0 l}
+\end{equation}
+simultaneously across $\exp(O(t))$ prescribed lists of size $O(t)$.
+
+\subsection{Random Terminal Routing and Expander Frege Lower Bounds}
+\label{sec:frege-expander}
+
+To turn the approximate idempotents \eqref{eq:idem} in $\mathcal{H}_{G, L_{\deg}}$ into exact local Boolean supports, we project onto a smaller bounded-degree expander $H$ of order $\Theta(t)$ with odd vertex charges $\gamma$.
+
+\begin{lemma}[Short Terminal Routing]\label{lem:short-routing}
+Let $G$ be a bounded-degree expander on $n$ vertices and let $k \to \infty$ with $k \le n$. There exists a random bounded-degree expander $H$ of order in $[0.8k, k]$, an injection $\phi : V(H) \to V(G)$, and a routing of the edges of $H$ by walks of length at most $L_{\mathrm{walk}} = O(1 + \log(n/k))$ in $G$ (with absolute degree and expansion bounds on $H$) such that for every fixed $\alpha, A > 0$ there is $\zeta > 0$ such that for every fixed edge set $S$ with $|S| \le \zeta n / L_{\mathrm{walk}}$ and vertex set $U$ with $|U| \le \zeta n$,
+\[
+  \Prb[\text{more than }\alpha k\text{ routed walks meet }S] \le e^{-Ak}, \qquad
+  \Prb[|\phi^{-1}(U)| > \alpha k] \le e^{-Ak}.
+\]
+\end{lemma}
+\begin{proof}
+Let $P$ be the $\Delta$-regularized symmetric Metropolis lazy walk on $G$ (stepping along each incident edge with probability $1/(2\Delta)$ and staying at $v$ with probability $1 - \deg(v)/(2\Delta)$), which is symmetric with uniform stationary projection $\Pi$; set $p = k/n$ and choose $L_{\mathrm{walk}} = O(1+\log(n/k))$ so $\|P^{L_{\mathrm{walk}}} - \Pi\| \le 10^{-6} p$. Pick a uniform $k$-subset $T \subset V(G)$ and draw $M = 10^4 k$ independent stationary walks conditioned on both endpoints lying in $T$. For every disjoint pair $A_1, A_2 \subseteq T$ of size $\ge k/10$, the conditional walk probability from $A_1$ to $A_2$ is at least $0.009$, so by multiplicative Chernoff and a union bound over $3^k$ pairs, all such pairs have $\ge k$ connecting edges with probability $1 - e^{-\Omega(k)}$. Deleting loops, vertices of degree $> 10^6$, and iteratively pruning sparse subsets of size $\le k/2$ with boundary $< \frac{1}{2}|W|$ removes at most $k/50 + k/10 < 0.2 k$ vertices, leaving an expander $H$ of order $\ge 0.8k$, degree $\Delta_H \le 10^6$, and expansion $\ge 1/2$.
+
+If more than $\alpha k$ surviving walks hit $S$, greedy selection extracts a matching of $m = \lceil \alpha k/(2\Delta_H)\rceil$ walks with $2m$ distinct endpoints. Averaging over $T$ gives probability at most $p^{2m}$ that all $2m$ endpoints lie in $T$, cancelling the conditioning denominator $((1-10^{-6})p^2)^m$ and leaving $(C_1 L_{\mathrm{walk}} |S|/n)^m$. A union bound over $2^M$ index subsets and choosing $\zeta$ small gives $e^{-Ak}$; the vertex bound follows similarly by sampling without replacement.
+\end{proof}
+
+Sampling a uniform background flow $b_0 \in \F_2^{E(G)}$ with $\partial b_0 = \beta + \phi_*\gamma$ and defining the linear projection $\Lambda e_g = (-1)^{b_0 \cdot R_g} [T_{R_g}]_H$ whenever $|T_{R_g}| \le d = \lfloor \alpha k \rfloor$ (where $T_R = \{e \in E(H) : P_e \cdot R = 1\}$) and $0$ otherwise preserves $1$, satisfies $\E\|\Lambda e\|^2 \le \|e\|^2$ by background phase orthogonality, and preserves products of $\exp(O(t))$ listed computations up to $e^{-c_0 l/2}$ whenever $2J \le D_0 = \lfloor c_* n / (1+\log(n/t))\rfloor$, i.e.,
+\begin{equation}\label{eq:prescribed-list-cond}
+  t \sqrt{s}\,\big(1 + \log(n/t)\big) \le a n, \qquad \log n \le t \le n.
+\end{equation}
+On the finite auxiliary space $\mathcal{H}_H$, multiplication has norm bound $C_H = \exp(O(t))$. Retaining assignments $z$ with $\|w_z\| = \|\Lambda V_z\| \ge 1/(2C_H)$ separates retained masses from negligible errors $O(e^{-c_0 l/2})$, yielding nonempty local Boolean supports on all $\exp(O(t))$ prescribed lists of size $O(t)$ that project \emph{exactly} onto sublists and satisfy all local gate, literal, and star parity equations.
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-expander}]
+\textbf{(i) Large-line interface.} Suppose \eqref{eq:intro-expander-interface} fails for a sufficiently small constant $c > 0$ with $n \le S \le n^2$ and $t = \lceil\log(n+L)\rceil + b \le n$. Set $s = \max(s_0, \lceil S(b+1)/t \rceil)$. Since $S \ge n \ge t$ and failure of \eqref{eq:intro-expander-interface} gives $nt \le S(b+1)t(1+\log(n/t))^2 < c n^2$, we have $t < c n$ and hence $S(b+1)/t \ge n/t > 1/c > s_0$ for small $c$; thus $s \le S$ and $s = O(S(b+1)/t)$, so \eqref{eq:prescribed-list-cond} holds. Partition every formula of size $\le S$ from the bottom up with threshold $m = \lfloor s/4 \rfloor$: a finished child provides a port; merging at a binary gate produces either a finished binary junction (if both children carry ports) or a piece finished once it reaches $\ge m/2$ ordinary nodes. Each piece has $\le m$ nodes, and every formula of size $\le S$ is read canonically as a Boolean function of $O(1 + S/s) = O(1 + t/(b+1))$ small trees (replacing each one-port piece by its two constant-filled versions).
+
+For the $b$ distinct large lines (size $> S$), inspect only their fixed-depth neighborhoods exceeding the depth of every rule scheme and closing pattern. Collect the $O(b)$ maximal subformulas of size $\le S$ inside these neighborhoods and place all $O(b \cdot (1 + t/(b+1))) = O(t)$ small labels of their canonical readings into a boundary set $W$. Adjoining $W$ to all rule, clause, and gate lists keeps list sizes $O(t)$ and list counts $\exp(O(t))$. Fixing one retained assignment on $W$ yields nonempty, exactly projecting local supports for all small lines and fixes all boundary readings; evaluating the collected large top subformulas in increasing size (and forcing large conjunction subtrees of the target to $1$ in the theorem version) makes every premise true and preserves truth across every rule scheme, contradicting soundness.
+
+\smallskip\noindent\textbf{(ii) Tradeoff \& linear cap.} Set $b = 0$ in \eqref{eq:intro-expander-interface} (formalized in \texttt{frege\_length\_size\_tradeoff} and \texttt{frege\_linear\_cap\_exponential\_length}). If $t = \lceil\log(n+L)\rceil > n$, the bound holds trivially since $n^2/(S(1+\log(S/n))^2) \le n$. Otherwise put $u = n/t \ge 1$ and $v = S/n \ge 1$; then $u \le c^{-1} v (1+\log u)^2$. Since $\log(u^{1/4}) \le u^{1/4} - 1$ gives $1 + \log u \le 4 u^{1/4}$, we have $(1+\log u)^2 \le 16\sqrt{u}$, hence $\sqrt{u} \le (16/c) v$ and $u \le (16 v / c)^2$. Substituting $\log u \le 2\log(16/c) + 2\log v$ back yields $u \le K(c)\,v(1+\log v)^2$ with $K(c) = c^{-1}(2 + 2\max(0,\log(16/c)))^2$ (Lemma~\texttt{frege\_log\_interface\_inversion}), i.e.,
+\[
+  \lceil\log(n+L)\rceil \ge \min(1, K(c)^{-1})\,\frac{n^2}{S(1+\log(S/n))^2}.
+\]
+Setting $S = C_0 n$ yields $\lceil\log(n+L)\rceil \ge c_1 n$ and $n + L \ge \exp(c_1 n - 1)$.
+
+\smallskip\noindent\textbf{(iii) Uncapped total written size.} (Formalized in \texttt{frege\_uncapped\_total\_size}.) If $L \ge n^2$, counting $1$ per line already exceeds $n^2$. Otherwise $L < n^2$, so $\log(n+L) \le 3\log n$. Put $m = \lfloor\log n\rfloor$ and for $1 \le j \le m$ set $S_j = \frac{c}{25}\frac{n^2}{j\log^3 n}$. If fewer than $j$ lines exceed $S_j$, then $b + 1 \le j \le \log n$, $t = \lceil\log(n+L)\rceil + b \le 5\log n \le n$, and $(1+\log(n/t))^2 \le 4\log^2 n$, giving $S_j(b+1)t(1+\log(n/t))^2 \le \frac{4}{5} c n^2 < c n^2$, contradicting \eqref{eq:intro-expander-interface}. Thus at least $j$ distinct lines exceed $S_j$ for each $1 \le j \le m$. By the layer-cake rank summation lemma (\texttt{sum\_ge\_of\_rank\_lower\_bounds}) and the harmonic lower bound $\sum_{j=1}^m 1/j \ge \log(m+1) \ge \log\log n$ (\texttt{harmonic\_sum\_ge\_log}), total written size is at least $\sum_{j=1}^m S_j \ge \frac{c}{25}\frac{n^2\log\log n}{\log^3 n}$. Taking $j = 1$ with $L \le n^A$ gives a single line of size $\Omega(n^2/\log^3 n)$.
+\end{proof}
+
+\subsection{Direct Routes on Hamming Graphs and the Exact Length--Size Tradeoff}
+\label{sec:frege-hamming}
+
+Fix $D \ge 1$, let $q$ be a large power of two, and let $G$ be the Hamming graph on $[q]^D$ with $q^D$ vertices of degree $D(q-1)$ and $|E| = D q^D (q-1)/2 = \Theta_D(N)$ edges, where $N = q^{D+1}$. At each vertex $v$, pad its incident edges with zeros to length $B_0 = 2^{\lceil\log_2 D\rceil} q$ and let $P_v$ be the balanced binary expanded-XOR parity formula (each premise has $\Theta_D(q^2)$ nodes; all premises together have $\Theta_D(N^{1+1/(D+1)})$ nodes).
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-hamming}(i)--(ii)]
+\textbf{Direct routing without logarithmic loss.} The Laplacian of $[q]^D$ splits as a tensor sum with spectral gap $q$, giving edge expansion $\ge q/2$. Hence the signed Fourier quotient $\mathcal{H}_{G, 4D_0}$ exists with $D_0 = \lfloor c_* N \rfloor$. Place each vertex of an auxiliary expander $H$ of order $k \asymp t$ independently uniformly in $[q]^D$ via $\phi$, and route each edge of $H$ by changing coordinates one by one in order (skipping equal coordinates). Every fixed edge of $G$ is traversed with probability $2/q^{D+1} = 2/N$, so a fixed edge set $A$ of size $\le 2D_0 + 2$ is hit with probability $O(c_*)$---with \emph{no} $\log(N/t)$ factor! Greedy matching selection gives failure probability $\le e^{-At}$ for both edge hits and vertex preimages, including for every complete vertex star $E_v$ simultaneously (only $2q^D$ events). Thus \eqref{eq:prescribed-list-cond} sharpens to $t\sqrt{s} \le a N$ for $\log N \le t \le N$.
+
+Moreover, on the good event, the union $J_v$ of the auxiliary character supports $\{T_{\{i\}} : i \in E_v\}$ at any vertex $v$ has size $\le d$, so the span of $\{[A]_H : A \subseteq J_v\}$ is a genuine commutative algebra inside $\mathcal{H}_H$ in which $X_i = (1 - Y_i)/2$ are commuting idempotents and $\prod_{i \in E_v} Y_i = (-1)^{\beta_v}$. Inducting over gate errors shows that every small label supported on the star of $v$ differs from its exact ideal Boolean idempotent $F$ in this algebra by at most $2s\delta$, and contractivity $\|Fu\|^2 = \langle Fu, u \rangle$ ensures that the product of ideal indicators of all observed star labels on a retained assignment is nonzero; hence every retained local assignment on a star is realized by a genuine bit assignment of the prescribed parity $\beta_v$. Repeating the bottom-up piece reading from Section~\ref{sec:frege-expander} with $s = \max(s_0, \lceil S(b+1)/t \rceil)$ gives
+\begin{equation}\label{eq:hamming-profile}
+  S(b+1)\,t \ge c N^2 \qquad \text{whenever } t = \lceil\log(N+L)\rceil + b \le N.
+\end{equation}
+Setting $b = 0$ and noting $L \ge q^D = N^{\Omega(1)}$ (since every vertex premise must appear at a non-letter template node, else substituting $\mathsf{true}$ for it yields a satisfiable system) proves $\log L \ge c'(N^2/S + \log N)$ (\texttt{hamming\_exact\_tradeoff}). Applying the same rank-summation argument with $S_j = \frac{c}{6}\frac{N^2}{j\log N}$ ($1 \le j \le \lfloor\log N\rfloor$) proves uncapped total size $\ge \frac{c}{6}\frac{N^2\log\log N}{\log N}$ (\texttt{hamming\_uncapped\_total\_size}).
+
+\smallskip\noindent\textbf{Matching block-transport upper bound.} Concatenate all vertex lists into a power-of-two length $M = q^D B_0 = \Theta_D(N)$, and partition into $h = M/B$ blocks of length $B = \max(2, 2^{\lfloor\log_2(S/N)\rfloor})$, so $h = O(N^2/S)$ and $h B^2 = O(S)$. Let $A_i$ be the balanced expanded parity of block $i$. For every even bit string $u \in \F_2^h$, derive the forbidden-string clause $D_u = \bigvee_{i=1}^h [A_i \ne u_i]$ directly from the vertex premises (combining vertex parities when $B \ge B_0$, or combining block parities under the common disjunct $D_u$ up a disagreeing vertex tree when $B < B_0$). Transport the list via at most $M$ transpositions until both copies of every edge and all padding zeros are paired adjacently. Each transposition updates the family of $2^{h-1}$ clauses using balanced permutation equivalences $(A \oplus A') \leftrightarrow (C \oplus C')$ of size $O(B^2)$ (via recursive Bene\v{s} networks of total size $O(B^2)$) and fixed templates of size $O(h B^2) = O(S)$. Finally, every paired block has parity $0$, contradicting $D_{0^h}$. The resulting refutation has $O(S)$ nodes per line and length $N^{O(1)} 2^{O(h)}$, i.e., $\log L = O(N^2/S + \log N)$.
+\end{proof}
+
+\subsection{Stieltjes Derivative Transport and \texorpdfstring{$\Omega(N^{2p})$}{Omega(N to the 2p)} Moment Bounds}
+\label{sec:frege-stieltjes}
+
+To eliminate the remaining logarithmic loss in total written size for balanced and dyadically path-admissible proofs, we vary the damping parameter $\theta_s$ with the subtree leaf count $s$, setting $x = s/N^2$, $\theta_s = N^{-1} x^{-\alpha}$, $v = \theta^2$, and tracking both the normalized resistance operator $g(v) = R(\theta)/(\sqrt{s}\,\theta)$ and its negative logarithmic derivative $d(v) = -v g'(v)$ on low-degree inputs.
+
+\begin{lemma}[Stieltjes Scale-Change Transport]\label{lem:stieltjes}
+For every De Morgan subtree, $g(v)$ admits a finite positive Stieltjes representation $g(v) = B + \sum_{\lambda \ge 0} C_\lambda / (v + \lambda)$ with $B, C_\lambda \succeq 0$. Consequently, for every $v > 0$ and scale ratio $\kappa \ge 1$ with $v' = v/\kappa$, writing $d(v) = -v g'(v)$:
+\begin{equation}\label{eq:stieltjes}
+  0 \le d(v) \le g(v), \qquad
+  g(v') \le \kappa g(v), \qquad
+  g(v') - g(v) \le (\kappa - 1) d(v), \qquad
+  d(v') \le \kappa d(v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Divide all resistances in the series--parallel network of Section~\ref{sec:frege-setup} by $\sqrt{s}\,\theta$. Each leaf conductance becomes a positive scalar multiple of $P_i + v(I - P_i)$, where $P_i$ projects onto the true eigenspace. With one terminal grounded, the network Laplacian takes the pencil form $K + v H$ ($K, H \succeq 0$, $K + H \succ 0$ by connectivity), and $g(v)$ is the Schur complement (compression of $(K+vH)^{-1}$) at the other terminal. Conjugating by $(K+H)^{-1/2}$ and diagonalizing yields the finite positive Stieltjes representation. Each of the four inequalities in \eqref{eq:stieltjes} follows termwise (machine-checked in \texttt{stieltjes\_scale\_change\_bound}): in particular,
+\[
+  \frac{1}{v/\kappa + \lambda} - \frac{1}{v + \lambda}
+  = \frac{(\kappa - 1) v}{(v + \kappa\lambda)(v + \lambda)}
+  \le \frac{(\kappa - 1) v}{(v + \lambda)^2},
+  \qquad
+  \frac{v/\kappa}{(v/\kappa + \lambda)^2}
+  = \frac{\kappa v}{(v + \kappa\lambda)^2}
+  \le \frac{\kappa v}{(v + \lambda)^2}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-hamming}(iii)]
+\textbf{Admissible paths.} Push negations to leaves and flatten maximal associative runs of AND/OR (since $\sqrt{s} R$ adds at AND and $\sqrt{s} R^{-1}$ adds at OR, reassociation leaves the resistance operator invariant). Regroup each flattened gate so every descent either shrinks leaf count by $\le 2/3$ or enters a single original operand; on a $(B,\beta)$-admissible line ($0 < \beta < 1/9$), every root-to-leaf path still visits $O(B(N^2/t)^\beta + 1)$ nodes in each dyadic band $[t,2t)$. Choose fixed exponents satisfying $\beta < \ell$, $\ell + \beta < \alpha$, and $4\alpha + \beta < 1$. Put $a = (I + g)^{-1}$, $b = I - a$, $\Delta = a d a$, and carry the three conditioned operator estimates
+\[
+  a \succeq_Z 1/3, \qquad a b \preceq_Z (1 + e) a^2, \qquad \Delta \preceq_Z e a^2
+\]
+up the tree with internal majority parameter $m_s = \lceil x^{-\ell} \rceil$ and error $\exp(-c x^{-\ell})$, transporting small children upward in dyadic steps via Lemma~\ref{lem:stieltjes} (each step multiplies $e$ by $\kappa = (s/s_i)^{2\alpha}$ while adding $40 u_s = 40 x^{1-2\alpha}$ at binary mergers). Because $1 - 4\alpha - \beta > 0$ and $\alpha - \ell - \beta > 0$, both the transported derivative bound $e_v \le C' x^{1-2\alpha-\beta}$ and the cumulative degree margin $O(B N x^{\alpha-\ell-\beta}(1+\log(1/x))^k)$ sum geometrically across bands and stay within the source degree budget $L_{\deg}/2$. Passing back to constant-order majority labels for projection incurs per-line failure probability $O((s(F)/N^2)^p)$ for any prescribed $p \ge 1$ under smooth projection (where $p \ge 8$ suffices). Summing over distinct lines forces $\sum_{F \text{ distinct}} s(F)^p \ge c_{B,\beta,p} N^{2p}$.
+
+\smallskip\noindent\textbf{Padded cost on arbitrary trees.} For $0 < \gamma < 1/4$, recursively define $C(\text{leaf}) = 1$ and, at a binary gate with child costs $a \ge b$, set $C(F) = a + b'$ where $b'$ is obtained by doubling $b$ ($G \mapsto G \wedge G$) until reaching $\ge \gamma a$. Every translated tree has balance ratio $\ge \gamma/(1+\gamma)$ and leaf count $C(F)$, and doubling preserves local Boolean truth, so the balanced smooth-projection bound yields $\sum_F C(F)^p \ge c_{p,\gamma} N^{2p}$. By structural induction on binary trees (formalized in \texttt{padded\_cost\_inflation\_bound}), marking a gate whenever its smaller ordinary leaf count is $< 2\gamma$ times its larger one gives $C(F) \le |F|_{\text{leaves}}(1+2\gamma)^{\max_\ell d_{\mathrm{mark}}(\ell)} \le |F|_{\text{leaves}}(1+2\gamma)^{\max_\ell d(\ell)}$ (since marked depth $d_{\mathrm{mark}}(\ell)$ is at most full depth $d(\ell)$): at an unmarked gate with ordinary child counts $l_a, l_b$, one has $(1+2\gamma)\max(l_a, l_b) \le l_a + l_b$, so no inflation factor is charged.
+
+Finally, under a cap $s(F) \le S$, writing $s(F)^p \le S^{p-1} s(F)$ gives $\sum_F s(F) \ge c_p N^2 (N^2/S)^{p-1}$ (\texttt{moment\_cap\_tradeoff}); taking $p = 2$ shows that total size $\sum_F s(F) \le M N^2$ forces a single line of size $\ge (c_2/M) N^2$ (\texttt{quadratic\_total\_forces\_large\_line}).
+\end{proof}
+
+% ==============================================================================
+\section{Pillar II: Superlinear Unrestricted Boolean Circuit Lower Bounds at Slowly Growing Degree}
+\label{sec:boolean}
+% ==============================================================================
+
+Throughout this section, logarithms are binary ($\log = \log_2$). All polynomials are over $\F_2$ and tensor network volumes are over $\F_3$.
+
+\subsection{Tensor Volume, External Inputs, and the Batch-Compression Engine}
+\label{sec:boolean-engine}
+
+A trivalent tensor network over $\F_3$ assigns to each vertex a scalar table on its ($\le 3$) incident binary wires, multiplies all vertex values, and sums over all internal wire bits; its volume $\vol(\mathcal{N})$ counts all vertices and wires (including exterior wires). Any unrestricted binary Boolean circuit of size $s$ on $n$ inputs compiles into a trivalent $\F_3$-network computing its $\{0,1\}$-table with volume $O(n+s)$ by attaching truth-table tensors at gates and binary equality trees for fan-out. Pointwise additions, subtractions, scalar weights, and passing from a bit $f$ to its sign $1 - 2f \in \F_3$ incur only constant-factor volume overhead.
+
+We treat OpenAI's three November~24, 2026 results as established inputs under their stated hypotheses:
+\begin{enumerate}[label=\textup{(O\arabic*)}, leftmargin=2.5em, itemsep=2pt]
+  \item \textbf{No-ports uniform destinations} \cite[Lemma~4.1]{OpenAINineFourths2026}: if $\F_3$ has no ports, any fixed topology transporting $r$ independent bits whose destinations are uniform on a set of size $q$ requires volume $\Omega(r\sqrt{\log q})$.
+  \item \textbf{Ports exact batch lower bound} \cite[Theorem~12.1]{OpenAIPerm2026}: if $\F_3$ has ports, there exist constants $\xi, \delta > 0$, $A \ge 2$, and $\ell$-bit tensors $U_\ell^*$ over $\F_3$ with $\vol(U_\ell^*) \le \ell^A$ and
+  \begin{equation}\label{eq:openai-batch}
+    \vol\big((U_\ell^*)^{\otimes j}\big) > j\,\ell^{1+\delta}
+    \qquad \text{for all } 1 \le j \le 2^{\ell^\xi}
+  \end{equation}
+  and all sufficiently large $\ell$.
+  \item \textbf{Local network compression} \cite[Theorem~13.1, Lemmas~13.2--13.3, and \S14.2]{OpenAIEuclidean2026}: stacking $d = B_0 L_0 R$ copies of a regularized trivalent network of volume $\le m$ with $e$ exterior bits and applying $s = \lceil 2a \log h \rceil$ compression blocks on $L_0 = 2^{b_0 s}$ lanes yields $O(m L_0)$ hosts of $R$ replicas each, one of $2^{O(s)}$ unweighted layouts, total internal and external bit width $O(S)$ where $S = d(m/h^{2a} + e)$, local keys of length $O(h^{0.1})$, per-replica operands of length $O(h^{0.6})$, and exact summation over compressed internal wires and terms.
+\end{enumerate}
+
+The core contradiction driving every ports-case theorem in this section is an elementary affine contraction on amortized volume $x_r = m_r / (j_r \ell)$:
+
+\begin{lemma}[Batch-Compression Contradiction Engine]\label{lem:batch-engine}
+Assume \eqref{eq:openai-batch}. Suppose $k$ compression steps produce volume bounds $m_r$ and batch sizes $j_r$ with $m_r \ge \vol((U_\ell^*)^{\otimes j_r})$, $1 \le j_k \le 2^{\ell^\xi}$, and $x_{r+1} \le q x_r + B$ for all $r < k$, where $0 \le q \le 1/2$ and $B \ge 0$. If $q^k x_0 + 2 B \le \ell^\delta$, a contradiction ensues.
+\end{lemma}
+\begin{proof}
+By induction on $k$ (\texttt{affine\_contraction\_iter}), $x_k \le q^k x_0 + B(1-q^k)/(1-q) \le q^k x_0 + 2B \le \ell^\delta$. Multiplying by $j_k \ell$ gives $m_k \le j_k \ell^{1+\delta} < \vol((U_\ell^*)^{\otimes j_k}) \le m_k$, contradiction (\texttt{batch\_descent\_contradiction}).
+\end{proof}
+
+\paragraph{Eliminating the no-ports case uniformly.}
+In every polynomial construction below, we include a disjoint quadratic summand $x \cdot F(y)$ where $F$ is the Fourier transform over $\F_4$ on $(\Z/3)^k$ ($2 \cdot 3^k \le T$), encoded in a fixed binary basis and homogenized by multiplying by fresh variables in the remaining multilinearity groups. Passing from $x \cdot F(y)$ to its sign $1 - 2(x\cdot F(y))$, multiplying by $(-1)^{x \cdot z}$, and summing over $x$ yields the graph of $F$ (and symmetrically $F^{-1}$) at linear volume overhead. Conjugating a diagonal character by $F$ and $F^{-1}$ implements every translation of $(\Z/3)^k$ by changing only local tables on a fixed topology, so if $\F_3$ has no ports, \textup{(O1)} immediately gives volume $\Omega(n\sqrt{\log n})$ at every sufficiently large length $n$. Henceforth we work in the ports case.
+
+\subsection{Common Linear Seeds and Arbitrarily Slow Degree Growth}
+\label{sec:boolean-slow}
+
+Given a polynomial-time degree schedule $d_0 \le d(n) \le \log n$, set $T = m^{20}$ (for large dyadic $m$), $n = 64 T$, $h = \lfloor d(n)/100 \rfloor$, $J = m^3$, $R = T/J$, $v_0 = \lfloor J/h^{1/4} \rfloor$, and $M_j = \lfloor J/(j\lceil\log(2h)\rceil) + J/h \rfloor$ for $1 \le j \le h$. Define the homogeneous set-multilinear projected-table polynomial of degree $2h + 2 \le d(n)$:
+\begin{equation}\label{eq:proj-table}
+  P = \sum_{r=1}^R \sum_{v=1}^{v_0} X_{rv} \sum_{b \in \bits^h} t_{v,b} \prod_{j=1}^h \left(\sum_{a=0}^{M_j} A_{v,j,a} Z_{r,j,a,b_j}\right).
+\end{equation}
+Pinning $A_{v,j,0} = 1$, $Z_{r,j,0,e} = 1-e$, and $Z_{r,j,a,0} = Z_{r,j,a,1} = z_{r,j,a}$ ($a > 0$) evaluates an arbitrary Boolean table $t_v$ on the $h$ binary linear projections $y_{r,v,j} = \sum_{a>0} A_{v,j,a} z_{r,j,a}$ under mask $X$. Fourier inversion over $X$ produces the graph of all $R v_0$ table outputs at linear volume overhead; two pinned uses supply a trit (and hence an $\F_3$-scalar) at every vertex.
+
+\begin{lemma}[Common Linear Seed for Sparse Active Sets]\label{lem:seed}
+For $1 \le b \le u$, there exists a fixed binary linear map from $k = O(b\log(2u/b))$ seed bits to $u$ virtual bits whose restriction to every active subset $I$ of size $|I| \le b$ is surjective, with every assignment on $I$ having exactly $2^{k - |I|}$ preimages.
+\end{lemma}
+\begin{proof}
+Draw the $u$ rows of the linear map uniformly and independently in $\F_2^k$. Any fixed nonempty subset of $\le b$ rows sums to zero with probability $2^{-k}$. Since there are at most $\sum_{j=1}^b \binom{u}{j} \le (eu/b)^b$ such subsets, choosing $k = \lceil b\log(eu/b)\rceil + 1$ guarantees full row rank on every active set $I$ of size $\le b$. Over $\F_3$, the fiber multiplicity $2^{k-|I|} \equiv (-1)^{k-|I|} \pmod 3$ is cancelled locally by multiplying by $(-1)^k$ once and $(-1)$ per active bit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-boolean}(ii)]
+Replacing $a$ by $\min(a, 1/40)$ without loss of generality (weakening the upper bound in \textup{(O3)} losslessly), apply \textup{(O3)} with $B = \lceil h^{1/2}\rceil$, $s = \lceil 2a\log h\rceil$, $L_0 = 2^{b_0 s}$, $D = B L_0$, $P_0 = m L_0$ (no extra replication coordinate), and $S = C_0 D(m/h^{2a} + e) \ge P_0 h^{0.45}$ (since $B h^{-2a} \ge h^{0.5 - 2a} \ge h^{0.45}$). Partition the $h$ input groups of \eqref{eq:proj-table} into residue classes mod $3$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Controls:} each $i$-th control bit ($i = O(h^{0.1})$) takes $O(P_0 h^{0.1})$ unit-projection coordinates.
+  \item \emph{Internal edge strings:} edge-color the bounded-degree host graph with $O(1)$ colors. For each color and string position $i = O(h^{0.6})$, at most $b_i = \min(u, \lfloor S/i \rfloor)$ of the $u = O(P_0 h^{0.1})$ potential $i$-th bits are active; Lemma~\ref{lem:seed} supplies a common seed of $O((S/i)\log(2h))$ bits, read simultaneously by both endpoints of each edge without any sorting or long address tags!
+  \item \emph{Raw exterior bits:} greedily color the co-occurrence graph (degree $O(h^{0.7})$) into $\lfloor h/3 \rfloor$ groups with $O(S/h + 1)$ unit reads per group.
+\end{itemize}
+One invocation of the trit interface realizes $q = \lfloor J / (C S \log^2(2h)) \rfloor$ independent copies within each of the $R$ experiments, giving $p = R q D \le m^{30}$ copies of $G$. If $\vol(P) \le n h^\beta$ ($\beta < a/4$), dividing total volume $O(T h^\beta + R q P_0 h^{0.1})$ by $p$ (and noting $R q P_0 h^{0.1} / p = m h^{0.1}/B \le m h^{-0.4} \le m h^{-a}$ since $a \le 1/40 < 0.4$) yields
+\begin{equation}\label{eq:slow-descent}
+  \vol(G^{\otimes p}) \le p\big(m h^{-a} + e h^{3\beta}\big).
+\end{equation}
+If $\vol(P_n) \le n h^\beta$ held for all $n \ge N_0$, starting at $\ell$ with $j_0 = 2^{\lceil\ell^\eta\rceil}$ copies of $U_\ell^*$ ($6\eta\beta < \delta/2$), initial bound $m_0 \approx j_0 \ell^A$, and iterating $k = \lceil\eta\log\ell/(2\log 33)\rceil$ steps gives $x_{\text{next}} \le 2 h^{-a} x + 2 h^{3\beta}$, $m_{\text{next}} \le m^{33}$, $j_k \le 2^{\ell^\xi}$, and $x_k \le (2h^{-a})^k x_0 + 4\ell^{6\eta\beta} < \ell^\delta$, contradicting Lemma~\ref{lem:batch-engine} (formalized in \texttt{slow\_degree\_superlinear\_bound}).
+\end{proof}
+
+\subsection{Sparse Butterfly Routing and All-Large-Length Bounds at Degree \texorpdfstring{$O((\log\log n)^{1-\varepsilon})$}{O((log log n) to 1-epsilon)}}
+\label{sec:boolean-every}
+
+To obtain a lower bound at \emph{every} sufficiently large basic length $T = 2^l$ (rather than infinitely often), we must run the entire $k$-step descent using the assumed small network at the \emph{single} length $T$ only. Put $h = \lceil \lceil\log l\rceil^{1-\varepsilon} \rceil$, $W = 2^{K_0\lceil\log l\rceil}$, $J' = 2^{\lfloor l/8\rfloor}$, $J = 2^{l - \lceil 4l/h\rceil}$, and $q = T/(JW)$. Form the polynomial on $64T$ bits as the disjoint sum of: (1)~the Fourier pairing $x \cdot F(y)$, (2)~the projected-table polynomial \eqref{eq:proj-table} at width $J'$, and (3)~a chunked row-selection polynomial of degree $h + 3$:
+\begin{equation}\label{eq:chunked-row}
+  \sum_{r=1}^q \sum_{c,d \in [J],\, a \in [W]} \left(\prod_{\nu=1}^h A_{c,a,\nu,d[\nu]}\right) Z_{r,c,a} \sum_{b=1}^W X_{r,c,b} Y_{r,d,b},
+\end{equation}
+where each row index $d \in [J]$ is split into $h$ chunks $d[\nu]$ of $\le \lceil l/h \rceil$ bits.
+
+\begin{lemma}[Multi-Layer Sparse Short-List Routing]\label{lem:butterfly-routing}
+Let $N \ge J$, $\log N \le (\log J)^3$, and $D = \lceil \log N / \log J \rceil$. For any fixed bipartite potential graph on $N$ input and $N$ output rows of degree $\Delta = \poly(\log N)$ on both sides, every matching can be routed using $O(D N / J)$ blocks of at most $J$ rows in $O(D)$ layers, where each block output selects from $\poly(\log N)$ fixed inputs of that block or zero, and the selection controls are computed deterministically from the matching bits by $N\poly(\log N)$ binary gates.
+\end{lemma}
+\begin{proof}
+Set $L = \lceil\log N\rceil$, $z = L^3$, and choose $r = \Theta(J/z)$ a power of two. Group terminals into $G = O(N/(rz))$ groups of $rz$ rows and connect them by a two-stage $r$-ary butterfly of depth $t = O(D)$. For each potential edge $e$, sample $b = L^5$ independent random paths through a uniform intermediate group; the expected load per link on any matching is $\le z$. Discretizing nonnegative link prices $\lambda_j$ ($\sum \lambda_j = 1$) at dyadic scales $y \in [2^{-L}, 1]$ and applying Markov's inequality with independent edges shows that with high probability a single fixed path sample satisfies both maximum link participation $H = O(b\Delta z)$ and the universal price inequality
+\[
+  \sum_{e\text{ active}} \min_{\pi \text{ sampled for } e} \sum_{j \in \pi} \lambda_j \le 12 z \sum_j \lambda_j
+\]
+simultaneously for all prices and all active matchings. Multiplicative weight updates over $HL$ rounds (multiplying link price by $1 + a_j/H$) yield fractional paths of average load $O(z)$, and deterministic conditional-expectation rounding of $\sum_j 2^{\text{load}_j}$ gives integral link loads $O(z)$ in $N\poly(L)$ gates. Each switch group fits $J$ rows with $\poly(L)$ short candidate lists per output.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-boolean}(i)]
+Given a network $G$ of volume $m \in [T, T^{h^\beta}]$ ($\beta < \alpha < a/4$, $(1-\varepsilon)(1+\beta) > 1$), apply \textup{(O3)} with $R = W 2^{\lceil 4\log h\rceil}$ replicas per host and allocate each host to a capacity class $C \in [R h^{0.35}, O(R h^{0.6})]$. On each arc between capacities $C_1, C_2$ ($C_* = \min(C_1, C_2)$), use a common binary $R \times R$ invertible matrix whose first $k_i(C_*) = O((C_*/i)\log(2h))$ columns are surjective on every active subset of $b_i = \min(R, \lfloor C_*/i\rfloor)$ replicas. Because $W$ divides $R$, all seed transfers and key/exterior alignments are $W$-bit row matchings of potential degree $\poly(l)$. Lemma~\ref{lem:butterfly-routing} routes these rows in $O(h^\beta)$ layers of $J$-row blocks, implemented across $q = T/(JW)$ repetitions by \eqref{eq:chunked-row} at volume $O(q V h^{\alpha+\beta})$, while the projected-table summand evaluates all $R$ replicas inside each capacity-$C$ slot directly from the seeds without sorting or paying any $\log W$ memory-trace overhead. Dividing by $p = q d \le T^{5/h}$ gives $\vol(G^{\otimes p}) \le p(m h^{-a} + e h^{3\alpha})$.
+
+Starting at $\ell = \lceil l^{1/\eta}\rceil$ with $j_0 = T$ copies of $U_\ell^*$, $k = \lceil C_6 \log l / \log\log l \rceil$ steps satisfy $m_r \le m_0 T^{6k/h} \le T^{h^\beta}$ (since $k = o(h^{1+\beta})$ by $(1-\varepsilon)(1+\beta) > 1$) and $(2 h^{-a})^k x_0 + 4 h^{3\alpha} < \ell^\delta$, contradicting Lemma~\ref{lem:batch-engine} (\texttt{all\_large\_lengths\_iterated\_log\_bound}). Padding between adjacent powers of two proves the bound at every sufficiently large $n$.
+\end{proof}
+
+\subsection{The Fixed-Degree Quartic Dichotomy and the Question-Rank Bottleneck}
+\label{sec:quartic-dichotomy}
+
+Define the explicit homogeneous set-multilinear \emph{quartic} family at dyadic $m$ with $T_m = m^{20}$, $J_m = m^2$, $W_m = 2^{K_0\lceil\log\log m\rceil}$, $q_m = \lfloor T_m/(J_m W_m)\rfloor$, and $n = 32 T_m$:
+\begin{equation}\label{eq:quartic}
+  Q_m = \sum_{r=1}^{q_m} \sum_{c,d \in [J_m],\, a \in [W_m]} A_{c,d,a}\, Z_{r,c,a} \sum_{b=1}^{W_m} X_{r,c,b} Y_{r,d,b}
+  \;+\; u_1 u_2 \big(x \cdot F(y)\big),
+\end{equation}
+padded to intervening lengths from the last fitting scale.
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-boolean}(iii)]
+(Formalized in \texttt{fixed\_degree\_quartic\_dichotomy}.) Suppose alternative~(a) fails; then $\vol(Q_m) = O(T_m)$ for all sufficiently large $m$. In particular, the no-ports case is ruled out (since the quadratic pairing summand would already force $\Omega(T_m\sqrt{\log T_m})$), so $\F_3$ has ports. For any divergent degree schedule $d(n) \to \infty$ computable in polynomial time on unary input with $d(n) \le \log n$, take the disjoint sum of the pairing and the projected-table polynomial \eqref{eq:proj-table} at scale $T$ ($64T \le n < 128T$) with $h = \lfloor d(n)/100 \rfloor$. If at some large $n$ this polynomial had volume $\le 64 T h^\alpha$, choose $\ell = \lceil l^{1/\eta}\rceil$ with $\eta < \xi/2$ and $3\alpha < \delta/\eta$, and run the descent of Section~\ref{sec:boolean-every} using the \emph{frozen} projected-table implementation at length $n$ together with the linear-size quartic $Q_m$ at each visited scale $m \in [T, 2^{l^2}]$ to handle all row matchings directly inside $J_m = m^2$ rows (no chunking or butterfly routing is needed!). Each step obeys $m_{\text{next}} \le m^{33}$ and $x_{\text{next}} \le 2h^{-a} x + 2 h^{3\alpha}$. After $k = \lfloor \log l / (2\log 33)\rfloor$ steps, $\log m_k \le 33^k \log m_0 \le l^2$ and $j_k \le m_k \le 2^{l^2} \le 2^{\ell^\xi}$; since $h = \lfloor d(n)/100\rfloor \to \infty$ and $4h^{3\alpha} \ll \ell^\delta$, we have $(2h^{-a})^k x_0 + 4h^{3\alpha} < \ell^\delta$ for all sufficiently large $n$, contradicting Lemma~\ref{lem:batch-engine}.
+\end{proof}
+
+Finally, we quantify why a non-adaptive common encoding cannot bypass the degree-$h$ table lookup at linear length:
+
+\begin{theorem}[Question-Rank Degree Bottleneck]\label{thm:question-rank}
+Let $M = 2^h$ and let $E : [M]^q \to \bits^b$ be any joint encoding of $q$ addresses $y_1,\dots,y_q \in [M]$. Suppose each question $(x,t) \in \F_2^q \times \F_2^M$ in a family admits a degree-$\le D$ polynomial on $E(y_1,\dots,y_q)$ computing $\sum_{i=1}^q x_i t[y_i]$. Putting $r = \dim_{\F_2}\operatorname{span}\{x \otimes (t \bmod \langle\mathbf{1}\rangle)\}$, we have
+\[
+  \sum_{k=0}^{\min(b, qD)} \binom{b}{k} \ge M^{r/(M-1)}.
+\]
+In particular, if $r \ge \rho q (M-1)$ ($\rho > 0$), then linear length $b = O(qh)$ forces $D = \Omega(h)$ and polynomial overhead $b = O(q h^{1+C})$ forces $D = \Omega(h/\log(2h))$.
+\end{theorem}
+\begin{proof}
+Filter the $r$-dimensional question span modulo constants by the last address coordinate $i$ used, letting $a_i \in [0, M-1]$ ($\sum_{i=1}^q a_i = r$) be the number of basis elements first appearing at stage $i$. Picking one representative or $1$ at each stage yields $\prod_{i=1}^q (1 + a_i)$ linearly independent functions of $(y_1,\dots,y_q)$, each of degree $\le qD$ on the $b$ encoded bits. By concavity of $\log$ on $[1, M]$ (\texttt{question\_rank\_product\_lower\_bound}), $\log(1 + a_i) \ge \frac{a_i}{M-1}\log M$, so $\prod_{i=1}^q (1 + a_i) \ge M^{r/(M-1)}$, which cannot exceed the number $\sum_{k=0}^{\min(b, qD)} \binom{b}{k}$ of multilinear monomials of degree $\le qD$ in $b$ bits.
+\end{proof}
+
+% ==============================================================================
+\section{Pillar III: BSS Alternation Extraction, \texorpdfstring{$\PH_\R/\PH_\C$}{PH(R)/PH(C)} Separation, Universal Quartic Collapse, and Uniform Compilation}
+\label{sec:bss}
+% ==============================================================================
+
+\subsection{Taylor-Lift Transfer from Simple Perturbed Systems}
+\label{sec:bss-transfer}
+
+We begin with the self-contained algebraic transfer lemma converting any simple perturbed polynomial system over a Puiseux extension into a complex arithmetic border circuit. Let $x = (x_1,\dots,x_m)$ be algebraically independent over a characteristic-zero field $k$, and let $K$ be an extension obtained by taking algebraic closures and iterated Puiseux series fields (in infinitesimals $\epsilon$), equipped with commuting derivations $\partial_1,\dots,\partial_m$ acting as coordinate derivations on $k(x)$ and vanishing on $k$ and on all infinitesimals.
+
+\begin{lemma}[Taylor-Lift Transfer]\label{lem:transfer}
+Suppose a square polynomial system $F(x, u) = 0$ of arithmetic circuit size $s$ (counting variables and equations) with coefficients constant for $\partial_1,\dots,\partial_m$ admits a solution $u^* \in K^r$ whose Jacobian $J_u F(x, u^*)$ is invertible over $K$. If one coordinate $u^*_1$ has nonnegative valuations and successive residues equal to $f(x)$ for a polynomial $f \in k[X]$ of degree at most $D$, then $\borderSize(f) \le \poly(s + D + 1)$.
+\end{lemma}
+\begin{proof}
+Apply the truncated Taylor homomorphism $v \mapsto \sum_{|\alpha| \le D} \frac{\partial^\alpha v}{\alpha!} Z^\alpha \pmod{(Z)^{D+1}}$ to the identity $F(x, u^*) = 0$, sending $x \mapsto x + Z$. Treat the degree-$0$ values $u^*_0 = u^*$ and the inverse Jacobian $M = (J_u F(x, u^*))^{-1}$ as circuit constants over $K$. Inductively for each homogeneous degree $j = 1, \dots, D$, substitute the previously computed homogeneous components $u^{(0)}, \dots, u^{(j-1)}$ into the truncated circuit for $F(x+Z, u)$ (keeping homogeneous layers through degree $D$ at every gate via convolution, at $\poly(s + D + 1)$ cost even when formal degrees are unbounded). The degree-$j$ discrepancy $R^{(j)}(Z)$ satisfies $J_u F(x, u^*) u^{(j)}(Z) + R^{(j)}(Z) = 0$, so $u^{(j)}(Z) = -M R^{(j)}(Z)$ computes the next homogeneous layer with shared reuse.
+
+Because coefficientwise derivations do not decrease Puiseux valuations and commute with taking constant terms on the valuation ring, the successive residues of the output polynomial $\sum_{j=0}^D u^{(j)}_1(Z)$ equal $f(x+Z)$; translating $Z \mapsto Z - x$ recovers $f(Z)$. Since the polynomial identity ideal of coefficient vectors of size-$b$ arithmetic circuits is defined over $\Q$ and commutes with scalar extension, any identity vanishing on all $\C$-circuits of size $\poly(s+D+1)$ holds over $K$ and survives taking residues, placing $f$ in the complex Zariski closure of size-$\poly(s+D+1)$ circuits.
+\end{proof}
+
+\subsection{Continuous Polynomial Games, Clarke Critical Trees, and Linear-in-Blocks Extraction}
+\label{sec:bss-extraction}
+
+Consider an $a$-move alternating game on compact cubes $[-1,1]^{b_i}$ ($b = \sum b_i$) with polynomial terminal payoff $P$ in the moves and free parameters. By uniform derivative bounds on compact sets, every intermediate continuation value $V(p)$ is locally Lipschitz in the prefix $p$. Let $\partial V(p)$ denote Clarke's generalized gradient \cite{Clarke1990} (the convex hull of limiting gradients from differentiability points).
+
+\begin{lemma}[Active-Face Critical Branching]\label{lem:clarke-active}
+If $V(p) = \max_{u \in [-1,1]^{b_i}} F(p, u)$ (or $\min$) where $p \in \R^l$, then every $w \in \partial V(p)$ is a convex combination of at most $l+1$ vectors $w_r$ with distinct optimizing moves $u_r$ such that $(w_r, v_r) \in \partial F(p, u_r)$ and $(v_r)_j = 0$ whenever $-1 < (u_r)_j < 1$.
+\end{lemma}
+\begin{proof}
+At a differentiability point of $V$ with optimizer $u$, restricting $u'$ to the affine subspace of the minimal cube face containing $u$ shows $(\nabla V(p), 0)$ is a Fr\'echet supergradient (or subgradient for $\min$) of $F$, hence lies in the restricted Clarke generalized gradient \cite[Ch.~2]{Clarke1990}. Passing to limits via compactness of $[-1,1]^{b_i}$ and upper semicontinuity of $\partial F$, applying Carath\'eodory's theorem in $\R^l$, and merging coincident optimizers by convexity of $\partial F$ gives the claim.
+\end{proof}
+
+Iterating Lemma~\ref{lem:clarke-active} from the empty prefix yields a rooted critical tree of height $a$, branching $\le b+1$, and at most $M = (b+2)^{a+2}$ nodes, leaves, and unknowns (free interior move coordinates plus $q-1$ weight variables per $q$-child sibling list), satisfying a \emph{square} system of algebraic equations: equality of all $L$ leaf payoffs ($L-1$ differences) and vanishing of the path-weighted average payoff derivative in every free move coordinate. Distinct leaves represent distinct move tuples.
+
+\begin{lemma}[Hermite Jet Regularization]\label{lem:hermite-reg}
+There exists a linear family of polynomial perturbations $Q$ of size, parameter count, and degree $\poly(M)$ such that for generic coefficients (or $P + \epsilon Q$ with a generic rational direction and infinitesimal $\epsilon$), every distinct-leaf solution of every critical tree and face assignment has invertible Jacobian.
+\end{lemma}
+\begin{proof}
+Choose $> (b-1)\binom{M}{2}$ rational values of $t$ and linear forms $\ell_t(u) = \sum_{j=0}^{b-1} t^j u_j$; at least one $\ell_t$ separates any $M$ distinct points in $\R^b$. Including powers $\ell_t^d$ ($d < 2M$) and their products with coordinate variables allows univariate Hermite interpolation to prescribe arbitrary first jets at any $M$ distinct points. Pruning any zero-weight Carath\'eodory branches so every leaf has strictly positive path weight $w_\ell > 0$, leaf payoffs and distinct (leaf, coordinate) derivative equations receive independent jets, so the incidence variety of unknowns and perturbation coefficients is smooth of dimension equal to the parameter dimension; generic fibers over coefficient space are therefore smooth of dimension zero (invertible Jacobian).
+\end{proof}
+
+\begin{lemma}[Individual-Degree Growth Bound and Linear-in-Blocks Recurrence]\label{lem:linear-blocks}
+\textup{(a)} For $m$ polynomial equations in $m$ variables of individual degrees $d_j \ge 1$, there are at most $m^m \prod_j d_j$ isolated complex solutions (after a generic translation $z_j \mapsto z_j + c_j$ preserving individual degrees so no isolated solution has $z_j = 0$, substitute $z_j = w_j^{L/d_j}$ and apply affine B\'ezout). Consequently, for a continuous game value $V(r)$ with individual move degrees $D_j$ and $r$-degree $D_r$, if $V(r) < 0$ for all $r \ge 1$, then $V(r) \le -1/(A r^B)$ for some $A \ge 1$ and integer $B \ge 1$ obeying
+\begin{equation}\label{eq:log-B-bound}
+  \log(2 + B) \le M^{O(1)}\big(1 + \log(2 + D_r)\big) + O(1) \max_{\text{tree}} \sum_{\text{free } v} \log(2 + D_{j(v)}).
+\end{equation}
+\textup{(b)} For $S \ge 2$ and $C_2 \ge 1$, any nonnegative sequence $u_0, u_1, \dots$ satisfying
+\[
+  u_i \le S^{C_2(i+1)} + \sum_{j < i} S^{C_2(i-j+1)} u_j
+\]
+obeys $u_i \le 2 S^{(2C_2 + 2)(i+1)}$ for every $i \ge 0$.
+\end{lemma}
+\begin{proof}
+Part~(a) follows by applying the product-degree bound to the curve components over $r$ of the perturbed critical equations (adjoining $T = P(\text{leaf}_1)$), multiplying over $\exp(M^{O(1)})$ shapes, taking a normalized limit $\epsilon \to 0$ to obtain a nonzero algebraic relation $R(r, V(r)) = 0$ of degree $\le B$, and dividing off powers of $T$. Part~(b) is proved by strong induction on $i$ (machine-checked in \texttt{alternation\_degree\_recurrence}): with $C_3 = 2C_2 + 2$, for each $j < i$ we have $C_2(i-j+1) + C_3(j+1) + 2(i-j) \le C_3(i+1)$, so $S^{C_2(i-j+1)} u_j \le 2 \cdot 4^{-(i-j)} S^{C_3(i+1)}$, and summing $2 \sum_{t=1}^i 4^{-t} \le 2/3 < 1$ closes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-bss}(i)]
+We maintain every intermediate formula as $\exists r \ge 1,\; V(x, r) \ge 0$ for a compact continuous polynomial game $V$.
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Matrix:} encode each sign test ($g > 0 \iff \exists w,\, g w^2 = 1$; $g < 0 \iff \exists w,\, -g w^2 = 1$) and Boolean gate using selectors, take minus the sum of squared equations, and maximize over cube-rescaled extra variables $|w_i| \le r$.
+  \item \emph{Existential block $\exists u$:} prepend a maximum over $|u_i| \le R$ and $1 \le r \le R$ with outer parameter $R \ge 1$.
+  \item \emph{Complement ($\forall r \ge 1,\, V(x,r) < 0$):} by Lemma~\ref{lem:linear-blocks}(a), this is uniformly equivalent to $\exists A \ge 1,\, \forall r \ge 1,\, V(x,r) \le -1/(A r^B)$. Putting $t = 1/r \in [0,1]$, prepending a minimum over $t \in [0,1]$, swapping all inner $\max/\min$, and reversing the payoff $r$-degree $e$ via $-A t^{e+1} P(x, 1/t, \cdot) - t^{e+1+B}$ restores the exact form $\exists A \ge 1,\, \tilde{V}(x, A) \ge 0$ (universal blocks use two complements and one projection).
+\end{itemize}
+Because reversal introduces large powers only in the fresh cube variable $t_j$ created at step $j$ (which sits at depth $\le i - j$ from the outside at later step $i$, appearing at most $S^{C_1(i-j)}$ times in any critical tree, while ordinary coordinates stay at degree $\le 2^{\poly(S)}$), the logarithmic exponents $u_i = \log(2 + B_i)$ obey the recurrence of Lemma~\ref{lem:linear-blocks}(b), forcing $u_i \le S^{O(i+1)}$ and keeping total payoff and critical-system size $(s+2)^{O(k+1)}$.
+
+At a real input $x$ algebraically independent over the formula and polynomial coefficients where $f(x)$ is isolated among permitted outputs, enclose $f(x)$ in a rational interval excluding all other permitted outputs and bound a witness $r$ by a rational constant. Maximizing over this box makes $f(x)$ the unique optimal output coordinate. Perturbing by $\epsilon Q$ (Lemma~\ref{lem:hermite-reg}) over the real closed Puiseux field $\R\langle\epsilon\rangle$ yields (by Tarski--Seidenberg transfer of the first-order critical-tree statement \cite{Tarski1951,Seidenberg1954}) a simple square system of size $(s+2)^{O(k+1)}$ whose optimal output coordinate has residue $f(x)$. Lemma~\ref{lem:transfer} immediately produces a complex border circuit of size $(s + D + 2)^{C(k+1)}$.
+\end{proof}
+
+\subsection{Separation of the Permanent and Hamiltonian Cycle from \texorpdfstring{$\PH_\R$ and $\PH_\C$}{PH(R) and PH(C)}}
+\label{sec:bss-separation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-bss}(ii)]
+By OpenAI's November~24, 2026 Theorem~1.1 \cite{OpenAIPerm2026}, both $\Perm_N$ and $\HC_N$ (of degree $D = N$) satisfy $\log(\borderSize(f_N)) \ge c_0 \log^2 N / (\log\log N)^2$ for all sufficiently large $N$. Combining this with \eqref{eq:intro-extraction} gives
+\[
+  c_0\,\frac{\log^2 N}{(\log\log N)^2} \le \log(\borderSize(f_N)) \le C(k+1)\log(s + N + 2),
+\]
+proving \eqref{eq:intro-bss-tradeoff} (\texttt{alternation\_size\_tradeoff}). If $s \le N^d$, then $s + N + 2 \le N^{d+2}$ for $N \ge 16$, so $\log(s + N + 2) \le (d+2)\log N$ and dividing gives $k + 1 \ge \frac{c_0}{C(d+2)} \frac{\log N}{(\log\log N)^2}$ (\texttt{poly\_size\_requires\_growing\_blocks}). Because $\log N / (\log\log N)^2 \to \infty$, no constant $k$ and polynomial degree $d$ can satisfy this for all large $N$ (\texttt{not\_in\_PH\_R}).
+
+Any BSS $\PH_\R$ machine (or nonuniform polynomial-size real algebraic network with $k$ polynomial-length quantifier blocks) translates into a real $(k+1)$-block formula of polynomial size by existentially encoding its computation transcript; conversely, any complex $k$-block formula of size $s$ translates (upon restricting free inputs to $\R$ and splitting each complex variable into real and imaginary parts, using at most $8$ real gates/variables per complex operation) into a real $k$-block formula of size $\le 8s + 4$ with the \emph{same} block count $k$, ruling out $\PH_\C$ as well (\texttt{not\_in\_PH\_C}). By contrast, because $\Perm_N$ and $\HC_N$ are exponential sums $\sum_{b \in \{0,1\}^m} g(X, b)$ ($m = \poly(N)$) of polynomial-size circuits, recursively guessing the two half-sums ($\exists$) and branching on the next bit ($\forall$) defines both graphs by polynomial-length formulas with $O(m)$ alternating blocks (and uniform parallel polynomial time).
+\end{proof}
+
+\subsection{Sample Stability, the Universal Quartic Converse, and Nonuniform Collapse}
+\label{sec:bss-converse}
+
+\begin{lemma}[Hitting-Set Sample Stability]\label{lem:sample-stability}
+For fixed $b, m, D \ge 1$, let $V$ be the union of complex Zariski closures of degree-$\le D$ truncations of size-$b$ complex arithmetic circuits ($p = O(b+1)$ parameters per topology). There exist $q = 2p + 1 = O(b+1)$ rational points $a_1,\dots,a_q \in (-1,1)^m$ and a constant $K > 0$ such that for all $f, g \in V$ and all $x \in \R^m$,
+\begin{equation}\label{eq:sample-stability}
+  |f(x) - g(x)|^2 \le K (1 + \|x\|_2^2)^D \sum_{i=1}^q |f(a_i) - g(a_i)|^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $Z$ be the projective closure of nonzero difference directions $[f - g]$ ($f, g \in V$); then $\dim Z \le 2p$. Following the geometric hitting-set argument of Heintz--Schnorr \cite{HeintzSchnorr1980}, sequentially pick $q = 2p+1$ rational points $a_i \in (-1,1)^m$ avoiding the product of one nonzero polynomial per current irreducible component of $Z$. After $2p+1$ hyperplane cuts, the intersection with $Z$ is empty. Hence on the compact unit sphere of coefficient vectors over $Z$, $\sum_{i=1}^q |h(a_i)|^2$ achieves a strictly positive minimum $K^{-1} > 0$. Applying Cauchy--Schwarz together with $\sum_{|\alpha| \le D} |x^\alpha|^2 \le (1 + \|x\|_2^2)^D$ yields \eqref{eq:sample-stability}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-bss}(iii)]
+Choose a circuit topology whose degree-$D$ truncated outputs $g_c$ contain $f$ in their complex Zariski closure (which equals their Euclidean closure by Chevalley's constructibility theorem). By Lemma~\ref{lem:sample-stability}, for any real $(x, y)$ the universal inequality
+\begin{equation}\label{eq:univ-ineq}
+  \forall c,\qquad |y - g_c(x)|^2 \le K (1 + \|x\|_2^2)^D \sum_{i=1}^q |f(a_i) - g_c(a_i)|^2
+\end{equation}
+holds when $y = f(x)$, while conversely along a sequence $g_{c_n} \to f$ the right-hand side tends to $0$ and forces $y = f(x)$ (machine-checked in \texttt{universal\_inequality\_characterizes\_graph}).
+
+Writing $h(x, y, c) = |y - g_c(x)|^2 - K(1+\|x\|_2^2)^D \sum_i |f(a_i) - g_c(a_i)|^2$, universal nonpositivity $\forall c,\, h(x,y,c) \le 0$ is equivalent to the nonexistence of real $(c, v, w)$ satisfying $v = w^2$ and $h(x,y,c) v = 1$, i.e.,
+\[
+  \forall c, v, w,\qquad (v - w^2)^2 + (h(x,y,c) v - 1)^2 > 0
+\]
+(\texttt{strict\_positivity\_sum\_of\_squares\_equiv}). Introducing gate variables for the polynomial-size truncated evaluation circuit of $g_c$ converts all gate equations and the violation test into a polynomial-size system of real quadratic equations $q_i(x,y,z) = 0$; its sum of squares $\sum_i q_i(x,y,z)^2$ is strictly positive everywhere iff $y = f(x)$!
+
+Combining Theorem~\ref{thm:intro-bss}(i) (extraction), the quartic converse (border size $\implies$ universal quartic), and the observation that a universal quartic is a $1$-block formula establishes the three-way equivalence (\texttt{nonuniform\_PH\_R\_collapse\_tfae}) collapsing nonuniform $\PH_\R$ to $\coNP_\R$ on polynomial graphs. When $f$ has $L$-bit integer coefficients, bounding the projective degree of $Z$ by $2^{\poly(B)}$ ($B = b+m+D+L+2$) yields rational samples $a_i$ with $\poly(B)$-bit denominators and $\poly(B)$-bit values $f(a_i)$, while one-block real quantifier elimination \cite[Ch.~14]{BPR2006} and Cauchy's root bound show $K = 2^{2^{P(B)}}$ suffices (computable by $\poly(B)$ squarings inside the quartic). Moreover, on integer inputs, $y = f(x)$ is existentially certified by parameters $c$ with both $|y - g_c(x)|^2 < 1/16$ and $K(1+\|x\|_2^2)^D \sum_i |f(a_i) - g_c(a_i)|^2 < 1/16$, which force $|y - f(x)| < 1/2$ and hence $y = f(x)$ (\texttt{integer\_output\_isolation\_from\_quarter\_bound}), placing the integer graph in $\exists\R/\mathrm{poly} \cap \mathrm{co}\exists\R/\mathrm{poly}$.
+\end{proof}
+
+\subsection{Uniform Partial-to-Total Compilation Under Contaminated Observations}
+\label{sec:bss-uniform}
+
+\begin{lemma}[Explicit Avoidance Tuples and Thin Exceptional Fibers]\label{lem:avoidance}
+\textup{(a)} For fixed block count and polynomial size bound $\poly(N)$ with $\poly(N)$-bit integer constants, real quantifier elimination \cite[Ch.~14]{BPR2006} bounds the degree and bit length of quantifier-free test polynomials by $B = 2^{P(N)}$. Taking $t = 2^{-4B}$, the explicit tuple $a_j = t^{(B+1)^{j-1}} \in (0,1)$ ($1 \le j \le h$) avoids every empty-interior set defined by such a formula simultaneously and has a polynomial-time constructible arithmetic circuit of size $\poly(N)$ using only the constants $0, 1, 1/2$ (and only $0, \pm 1$ inside the universal quartic of Theorem~\ref{thm:intro-bss}(iv), via an auxiliary variable $w$ satisfying $2w - 1 = 0$).
+
+\textup{(b)} Given a fixed-block polynomial-size formula family $E_u \subset \R^m$ with $r$ real parameters $u$, the explicit tuple $A = (a_1,\dots,a_L)$ of length $L = q + r$ constructed by \textup{(a)} satisfies simultaneously: (i) every $q$-subtuple of $A$ obeys the sample-stability inequality \eqref{eq:sample-stability} with a uniform repeated-squaring constant $K = 2^{2^{P'(N)}}$; and (ii) for every parameter $u$ whose fiber $E_u$ has empty interior, at most $r$ points of $A$ lie in $E_u$.
+\end{lemma}
+\begin{proof}
+In~(a), distinct monomials in $a_1,\dots,a_h$ yield distinct powers of $t$; dividing by the lowest-degree nonzero term leaves an integer of magnitude $\ge 1$ plus a tail of magnitude $< 2^B t / (1-t) < 1$, so no nonzero test polynomial vanishes at $(a_1,\dots,a_h)$. In~(b), the incidence of $L$-tuples and parameters $u$ for which some $(r+1)$-subtuple lands in an empty-interior fiber $E_u$ (dimension $\le m-1$) has semialgebraic dimension at most $r + (r+1)(m-1) + (L-r-1)m = L m - 1$, hence projects to an empty-interior bad set in $\R^{Lm}$; similarly, failure of \eqref{eq:sample-stability} on a $q$-subtuple defines an empty-interior algebraic subset of $\R^{Lm}$. Encoding ``at least $r+1$ indices satisfy $a_i \in E_u$'' and ``at least $q$ values vanish'' via a polynomial-size Boolean threshold circuit keeps the defining first-order formula of polynomial size, so applying~(a) avoids all bad sets simultaneously.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-bss}(iv)]
+Because $\{x : G(x, f(x))\}$ has positive Lebesgue measure while $\{x : \exists y \ne f(x),\, G(x,y)\}$ has measure zero, there exists a tuple $x$ algebraically independent over all constants and coefficients where $f(x)$ is the unique output accepted by $G(x,\cdot)$; Theorem~\ref{thm:intro-bss}(i) therefore guarantees a polynomial border-size bound $b = \poly(s+m+D+2)$ (increased by $O(m+1)$ to cover all affine shifts $f(a + t X)$ for $a \in \R^m, t \ne 0$). Using the universal circuit evaluator $g_c$ of parameter dimension $p = O(b+1)$ ($q = 2p+1$), form the fixed-block error family
+\[
+  E_{u} = \big\{w \in \R^m : \exists y,\; G(a + t w, y) \wedge \neg F_v(a + t w, y)\big\},
+\]
+where $F_v$ is the bounded-format universal-inequality description of an arbitrary member of $V$ from $q$ sample values, and $u = (a, t, v, \text{constants})$ has $r = \poly(s+m+D+2)$ real parameters. Construct the explicit $L = (q+r)$-tuple $(a_1,\dots,a_L)$ and uniform constant $K$ via Lemma~\ref{lem:avoidance}(b) in polynomial time.
+
+For the true $v$ representing $f$ and any $a \in \R^m$, $t \ne 0$, the fiber $E_u$ is null (hence empty interior), so at most $r$ of the $L$ shifted points $a + t a_i$ can have any false certificate $G(a + t a_i, y_i)$ with $y_i \ne f(a + t a_i)$; thus at least $q$ entries form a \emph{clean} $q$-subtuple obeying \eqref{eq:sample-stability}. Conversely, since $\{x : G(x, f(x))\}$ is semialgebraic of positive measure, it contains a nonempty open ball, into which some affine shift $(a_0, t_0)$ ($t_0 \ne 0$) maps all $L$ samples $a_1,\dots,a_L$. Therefore (machine-checked in \texttt{contaminated\_sample\_stability\_characterizes\_graph}), for every real $(x, y)$, $y = f(x)$ holds if and only if for every $a, t \ne 0$, every certified tuple $(y_1,\dots,y_L)$ obeying $\forall i,\, G(a + t a_i, y_i)$, and every circuit parameter $c$,
+\[
+  |y - g_c((x - a)/t)|^2 \le K\big(1 + \|(x-a)/t\|_2^2\big)^D \sum_{i=1}^L |y_i - g_c(a_i)|^2.
+\]
+Converting the negation of this inequality (together with the existential certificates for $G(a + t a_i, y_i)$ and the circuit equations for $a_i$ and $K$) into quadratic equations via gate variables and the gadget of Theorem~\ref{thm:intro-bss}(iii) produces the total universal quartic test in polynomial time with only $0, \pm 1$ as new constants.
+\end{proof}
+
+\begin{remark}[Uniform Reversal Obstruction]
+In contrast to Theorem~\ref{thm:intro-bss}(iv), uniformly compiling a universal graph test into an existential graph test in the presence of external instance parameters $z$ is equivalent to $\mathcal{E} = \mathrm{co}\mathcal{E}$ (the constant-free $\NP_\R = \coNP_\R$ question): indeed, mapping an instance $z$ to $(0,0)$ if $Q(z,v) = 0$ is infeasible and to $(1, v_{\min})$ (the unique norm-and-lexicographically minimal solution) otherwise has a uniform universal graph test, whose existential graph at $(0,0)$ decides real infeasibility. Even for a single scalar output, returning $-1$ for unsatisfiable Boolean formulas and the minimal integer satisfying assignment otherwise shows that uniform universal-to-existential compilation implies a polynomial-time reduction from Boolean UNSAT to real feasibility.
+\end{remark}
+
+% ==============================================================================
+\section{Formal Verification in Lean~4.36.0}
+\label{sec:lean}
+% ==============================================================================
+
+The accompanying standalone Lean~4.36.0 + Mathlib~v4.36.0 package in \nolinkurl{Lean/FregeBooleanBSSBounds.lean} machine-checks the downstream quantitative, combinatorial, analytic, and logical reductions across all three pillars with zero \texttt{sorry}, zero \nolinkurl{native_decide}, and zero custom axioms. Rather than formalizing the underlying circuit, proof-system, routing, or real-algebraic engines from first principles, it packages both OpenAI's November~24, 2026 theorems \cite{OpenAINineFourths2026,OpenAIPerm2026,OpenAIEuclidean2026} and this paper's own geometric, routing, compression, and alternation-extraction interfaces as explicit typed hypothesis structures, and verifies every downstream deduction conditional on them. Standalone verification is reproduced from the repository root by running \texttt{bash scripts/verify.sh}, which checks \texttt{SHA256SUMS}, fetches the Mathlib cache, builds \nolinkurl{Lean/FregeBooleanBSSBounds.lean}, runs \nolinkurl{Lean/Audit.lean}, and compares the \texttt{\#print axioms} output against the recorded receipt \nolinkurl{Lean/AXIOM-AUDIT.txt}, confirming dependence solely on the standard axioms \nolinkurl{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean~4.36.0 Declaration (\texttt{FregeBooleanBSSBounds.*})} \\
+\midrule
+Logarithmic interface inversion (§\ref{sec:frege-expander}) & \nolinkurl{frege_log_interface_inversion} \\
+Theorem~\ref{thm:intro-expander}(ii) (Expander length--size tradeoff \& linear cap) & \nolinkurl{frege_length_size_tradeoff}, \nolinkurl{frege_linear_cap_exponential_length} \\
+Rank summation \& harmonic bound (§\ref{sec:frege-expander}) & \nolinkurl{sum_ge_of_rank_lower_bounds}, \nolinkurl{harmonic_sum_ge_log} \\
+Theorem~\ref{thm:intro-expander}(iii) (Uncapped expander size $\Omega(n^2\log\log n/\log^3 n)$) & \nolinkurl{frege_uncapped_total_size} \\
+Theorem~\ref{thm:intro-hamming}(i)--(ii) (Hamming $\Omega(N^2/S)$ lower bound \& uncapped size) & \nolinkurl{hamming_exact_tradeoff}, \nolinkurl{hamming_uncapped_total_size} \\
+Lemma~\ref{lem:stieltjes} (Stieltjes derivative scale-change transport, scalar form) & \nolinkurl{stieltjes_scale_change_bound} \\
+Theorem~\ref{thm:intro-hamming}(iii) (Padded-tree inflation \& moment-bound corollaries) & \nolinkurl{padded_cost_inflation_bound}, \nolinkurl{moment_cap_tradeoff}, \nolinkurl{quadratic_total_forces_large_line} \\
+\midrule
+Lemma~\ref{lem:batch-engine} (Affine contraction \& batch contradiction engine) & \nolinkurl{affine_contraction_iter}, \nolinkurl{batch_descent_contradiction} \\
+Theorem~\ref{thm:intro-boolean}(ii) (Slow degree growth: \texttt{noPorts} asymptotic proof + \texttt{hasPorts} interface reduction) & \nolinkurl{slow_degree_superlinear_bound} \\
+Theorem~\ref{thm:intro-boolean}(i) (All-large-length bound, interface reduction from \texttt{SingleLengthDescentModel}) & \nolinkurl{all_large_lengths_iterated_log_bound} \\
+Theorem~\ref{thm:intro-boolean}(iii) (Quartic dichotomy, interface reduction from \texttt{QuarticDichotomyInterface}) & \nolinkurl{fixed_degree_quartic_dichotomy} \\
+Theorem~\ref{thm:question-rank} (Question-rank concavity product bound) & \nolinkurl{question_rank_product_lower_bound} \\
+\midrule
+Lemma~\ref{lem:linear-blocks}(b) (Linear-in-blocks degree recurrence) & \nolinkurl{alternation_degree_recurrence} \\
+Theorem~\ref{thm:intro-bss}(ii) (Alternation--size tradeoff \& $\Perm,\HC \notin \PH_\R \cup \PH_\C$) & \nolinkurl{alternation_size_tradeoff}, \nolinkurl{poly_size_requires_growing_blocks}, \nolinkurl{not_in_PH_R}, \nolinkurl{not_in_PH_C} \\
+Theorem~\ref{thm:intro-bss}(iii) (Universal quartic test, SOS gadget, \& collapse TFAE) & \nolinkurl{universal_inequality_characterizes_graph}, \nolinkurl{strict_positivity_sum_of_squares_equiv}, \nolinkurl{nonuniform_PH_R_collapse_tfae} \\
+Theorem~\ref{thm:intro-bss}(iv) (Contaminated-observation compiler \& integer isolation) & \nolinkurl{contaminated_sample_stability_characterizes_graph}, \nolinkurl{integer_output_isolation_from_quarter_bound} \\
+\bottomrule
+\end{tabularx}
+\caption{Crosswalk between numbered results in this paper and verified Lean~4.36.0 declarations.}
+\end{table}
+
+% ==============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{OpenAINineFourths2026}
+OpenAI,
+\emph{The matrix multiplication exponent is nine-fourths},
+Lemma~4.1, November~24, 2026,
+\url{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}.
+
+\bibitem{OpenAIPerm2026}
+OpenAI,
+\emph{Circuit lower bounds for Hamiltonian cycle and the permanent},
+Theorems~1.1 and 12.1, November~24, 2026,
+\url{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}.
+
+\bibitem{OpenAIEuclidean2026}
+OpenAI,
+\emph{Euclidean geometry in the asymptotic spectrum of tensors},
+Theorem~13.1, Lemmas~13.2--13.3, and Section~14.2, November~24, 2026,
+\url{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}.
+
+\bibitem{Tseitin1968}
+G.~S.~Tseitin,
+\emph{On the complexity of derivation in propositional calculus},
+Zapiski Nauchnykh Seminarov LOMI \textbf{8} (1968), 234--259.
+
+\bibitem{Urquhart1987}
+A.~Urquhart,
+\emph{Hard examples for resolution},
+Journal of the ACM \textbf{34} (1987), no.~1, 209--219.
+
+\bibitem{Krajicek1995}
+J.~Kraj\'i\v{c}ek,
+\emph{Bounded Arithmetic, Propositional Logic, and Complexity Theory},
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem{Ambainis2010}
+A.~Ambainis, A.~M.~Childs, B.~W.~Reichardt, R.~\v{S}palek, and S.~Zhang,
+\emph{Any AND-OR formula of size $N$ can be evaluated in time $N^{1/2+o(1)}$ on a quantum computer},
+SIAM Journal on Computing \textbf{39} (2010), no.~6, 2513--2530.
+
+\bibitem{Reichardt2011}
+B.~W.~Reichardt,
+\emph{Reflections for quantum query algorithms},
+Proceedings of the 22nd Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2011), 560--569.
+
+\bibitem{BSS1989}
+L.~Blum, M.~Shub, and S.~Smale,
+\emph{On a theory of computation and complexity over the real numbers: $\NP$-completeness, recursive functions and universal machines},
+Bulletin of the American Mathematical Society \textbf{21} (1989), no.~1, 1--46.
+
+\bibitem{BCSS1998}
+L.~Blum, F.~Cucker, M.~Shub, and S.~Smale,
+\emph{Complexity and Real Computation},
+Springer-Verlag, New York, 1998.
+
+\bibitem{Burgisser2000}
+P.~B\"urgisser,
+\emph{Completeness and Reduction in Algebraic Complexity Theory},
+Algorithms and Computation in Mathematics \textbf{7}, Springer-Verlag, Berlin, 2000.
+
+\bibitem{HeintzSchnorr1980}
+J.~Heintz and C.-P.~Schnorr,
+\emph{Testing polynomials which are easy to compute},
+Proceedings of the 12th Annual ACM Symposium on Theory of Computing (STOC 1980), 262--272.
+
+\bibitem{Tarski1951}
+A.~Tarski,
+\emph{A Decision Method for Elementary Algebra and Geometry},
+2nd ed., University of California Press, Berkeley, 1951.
+
+\bibitem{Seidenberg1954}
+A.~Seidenberg,
+\emph{A new decision method for elementary algebra},
+Annals of Mathematics (2) \textbf{60} (1954), 365--374.
+
+\bibitem{BPR2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy,
+\emph{Algorithms in Real Algebraic Geometry},
+2nd ed., Algorithms and Computation in Mathematics \textbf{10}, Springer-Verlag, Berlin, 2006.
+
+\bibitem{Clarke1990}
+F.~H.~Clarke,
+\emph{Optimization and Nonsmooth Analysis},
+Classics in Applied Mathematics \textbf{5}, SIAM, Philadelphia, 1990.
+
+\end{thebibliography}
+
+\end{document}

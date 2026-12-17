@@ -1,0 +1,35 @@
+import FregeBooleanBSSBounds
+
+-- Pillar 1: De Morgan Frege Tradeoffs, Total Size, and Stieltjes Transport
+#print axioms FregeBooleanBSSBounds.frege_log_interface_inversion
+#print axioms FregeBooleanBSSBounds.frege_length_size_tradeoff
+#print axioms FregeBooleanBSSBounds.frege_linear_cap_exponential_length
+#print axioms FregeBooleanBSSBounds.sum_ge_of_rank_lower_bounds
+#print axioms FregeBooleanBSSBounds.harmonic_sum_ge_log
+#print axioms FregeBooleanBSSBounds.frege_uncapped_total_size
+#print axioms FregeBooleanBSSBounds.hamming_exact_tradeoff
+#print axioms FregeBooleanBSSBounds.hamming_uncapped_total_size
+#print axioms FregeBooleanBSSBounds.stieltjes_scale_change_bound
+#print axioms FregeBooleanBSSBounds.padded_cost_inflation_bound
+#print axioms FregeBooleanBSSBounds.moment_cap_tradeoff
+#print axioms FregeBooleanBSSBounds.quadratic_total_forces_large_line
+
+-- Pillar 2: Slowly Growing Degree Boolean Bounds and Fixed-Degree Quartic Dichotomy
+#print axioms FregeBooleanBSSBounds.affine_contraction_iter
+#print axioms FregeBooleanBSSBounds.batch_descent_contradiction
+#print axioms FregeBooleanBSSBounds.slow_degree_superlinear_bound
+#print axioms FregeBooleanBSSBounds.all_large_lengths_iterated_log_bound
+#print axioms FregeBooleanBSSBounds.fixed_degree_quartic_dichotomy
+#print axioms FregeBooleanBSSBounds.question_rank_product_lower_bound
+
+-- Pillar 3: BSS Alternation Extraction, PH_ℝ / PH_ℂ Separation, Collapse, and Uniform Compilation
+#print axioms FregeBooleanBSSBounds.alternation_degree_recurrence
+#print axioms FregeBooleanBSSBounds.alternation_size_tradeoff
+#print axioms FregeBooleanBSSBounds.poly_size_requires_growing_blocks
+#print axioms FregeBooleanBSSBounds.not_in_PH_R
+#print axioms FregeBooleanBSSBounds.not_in_PH_C
+#print axioms FregeBooleanBSSBounds.universal_inequality_characterizes_graph
+#print axioms FregeBooleanBSSBounds.strict_positivity_sum_of_squares_equiv
+#print axioms FregeBooleanBSSBounds.nonuniform_PH_R_collapse_tfae
+#print axioms FregeBooleanBSSBounds.contaminated_sample_stability_characterizes_graph
+#print axioms FregeBooleanBSSBounds.integer_output_isolation_from_quarter_bound

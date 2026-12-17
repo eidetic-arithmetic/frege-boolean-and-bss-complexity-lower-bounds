@@ -1,0 +1,36 @@
+'FregeBooleanBSSBounds.frege_log_interface_inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.frege_length_size_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.frege_linear_cap_exponential_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.sum_ge_of_rank_lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.harmonic_sum_ge_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.frege_uncapped_total_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.hamming_exact_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.hamming_uncapped_total_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.stieltjes_scale_change_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.padded_cost_inflation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.moment_cap_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.quadratic_total_forces_large_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.affine_contraction_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.batch_descent_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.slow_degree_superlinear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.all_large_lengths_iterated_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.fixed_degree_quartic_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.question_rank_product_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.alternation_degree_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.alternation_size_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.poly_size_requires_growing_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.not_in_PH_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.not_in_PH_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.universal_inequality_characterizes_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FregeBooleanBSSBounds.strict_positivity_sum_of_squares_equiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FregeBooleanBSSBounds.nonuniform_PH_R_collapse_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.contaminated_sample_stability_characterizes_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FregeBooleanBSSBounds.integer_output_isolation_from_quarter_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
