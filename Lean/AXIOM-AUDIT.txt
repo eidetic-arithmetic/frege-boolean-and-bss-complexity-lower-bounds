@@ -10,12 +10,29 @@
 'FregeBooleanBSSBounds.padded_cost_inflation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.moment_cap_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.quadratic_total_forces_large_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.joule_sum_of_squares_duality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.joule_power_polarization_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.dirichlet_energy_cauchy_schwarz_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FregeBooleanBSSBounds.hamming_path_edge_prob_eq_two_div_N' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.symmetric_walk_sq_norm_drift_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.stieltjes_mixed_child_merger_hasDerivAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'FregeBooleanBSSBounds.affine_contraction_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.batch_descent_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.slow_degree_superlinear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.all_large_lengths_iterated_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.fixed_degree_quartic_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.question_rank_product_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.common_linear_seed_pigeonhole_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.common_linear_seed_surj_and_fiber_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FregeBooleanBSSBounds.butterfly_mw_telescoping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.butterfly_mw_average_load_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.multiplicative_weights_potential_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.alternation_degree_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.alternation_size_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FregeBooleanBSSBounds.poly_size_requires_growing_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -34,3 +51,8 @@
 'FregeBooleanBSSBounds.integer_output_isolation_from_quarter_bound' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'FregeBooleanBSSBounds.vandermonde_projection_nonvanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.vandermonde_separates_finite_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.division_elimination_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.universal_quartic_division_free_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FregeBooleanBSSBounds.quartic_sos_system_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]

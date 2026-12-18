@@ -13,6 +13,12 @@ import FregeBooleanBSSBounds
 #print axioms FregeBooleanBSSBounds.padded_cost_inflation_bound
 #print axioms FregeBooleanBSSBounds.moment_cap_tradeoff
 #print axioms FregeBooleanBSSBounds.quadratic_total_forces_large_line
+#print axioms FregeBooleanBSSBounds.joule_sum_of_squares_duality
+#print axioms FregeBooleanBSSBounds.joule_power_polarization_identity
+#print axioms FregeBooleanBSSBounds.dirichlet_energy_cauchy_schwarz_lower_bound
+#print axioms FregeBooleanBSSBounds.hamming_path_edge_prob_eq_two_div_N
+#print axioms FregeBooleanBSSBounds.symmetric_walk_sq_norm_drift_eq_two
+#print axioms FregeBooleanBSSBounds.stieltjes_mixed_child_merger_hasDerivAt
 
 -- Pillar 2: Slowly Growing Degree Boolean Bounds and Fixed-Degree Quartic Dichotomy
 #print axioms FregeBooleanBSSBounds.affine_contraction_iter
@@ -21,6 +27,11 @@ import FregeBooleanBSSBounds
 #print axioms FregeBooleanBSSBounds.all_large_lengths_iterated_log_bound
 #print axioms FregeBooleanBSSBounds.fixed_degree_quartic_dichotomy
 #print axioms FregeBooleanBSSBounds.question_rank_product_lower_bound
+#print axioms FregeBooleanBSSBounds.common_linear_seed_pigeonhole_exists
+#print axioms FregeBooleanBSSBounds.common_linear_seed_surj_and_fiber_card
+#print axioms FregeBooleanBSSBounds.butterfly_mw_telescoping
+#print axioms FregeBooleanBSSBounds.butterfly_mw_average_load_bound
+#print axioms FregeBooleanBSSBounds.multiplicative_weights_potential_drop
 
 -- Pillar 3: BSS Alternation Extraction, PH_ℝ / PH_ℂ Separation, Collapse, and Uniform Compilation
 #print axioms FregeBooleanBSSBounds.alternation_degree_recurrence
@@ -33,3 +44,8 @@ import FregeBooleanBSSBounds
 #print axioms FregeBooleanBSSBounds.nonuniform_PH_R_collapse_tfae
 #print axioms FregeBooleanBSSBounds.contaminated_sample_stability_characterizes_graph
 #print axioms FregeBooleanBSSBounds.integer_output_isolation_from_quarter_bound
+#print axioms FregeBooleanBSSBounds.vandermonde_projection_nonvanishing
+#print axioms FregeBooleanBSSBounds.vandermonde_separates_finite_points
+#print axioms FregeBooleanBSSBounds.division_elimination_equiv
+#print axioms FregeBooleanBSSBounds.universal_quartic_division_free_equiv
+#print axioms FregeBooleanBSSBounds.quartic_sos_system_reduction

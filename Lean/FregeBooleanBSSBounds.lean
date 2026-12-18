@@ -1,18 +1,30 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Algebra.MvPolynomial.Degrees
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
 # De Morgan Frege Lower Bounds, Slowly Growing Degree Boolean Bounds, and BSS Hierarchy Separation & Collapse
 
-This module provides a Lean 4.36.0 + Mathlib v4.36.0 formalization of the downstream quantitative,
-analytic, and logical reductions across three pillars of complexity lower bounds, conditional on
-explicit typed interfaces packaging both OpenAI's Nov 24, 2026 theorems and the paper's own
-geometric, routing, compression, and extraction engines:
+This module provides a standalone Lean 4.36.0 + Mathlib v4.36.0 formalization of 44 audited
+declarations across three pillars of complexity lower bounds (30 unconditional theorems, 10
+quantitative interface reductions, and 4 high-level conditional interface reductions), with every
+external theorem from OpenAI and every global geometric, routing, compression, and extraction
+interface passed as an explicit typed hypothesis structure:
 
 1. **Pillar 1 — De Morgan Frege Large-Line Distribution, Length–Size Tradeoffs, & Stieltjes Transport:**
+   - Finite-graph electrical-network Joule sum-of-squares duality (`joule_sum_of_squares_duality`),
+     power polarization (`joule_power_polarization_identity`), and Dirichlet energy Cauchy–Schwarz
+     lower bound (`dirichlet_energy_cauchy_schwarz_lower_bound`);
    - Exact analytic inversion of the expander large-line interface
      `S * (b + 1) * t * (1 + log(n / t))^2 ≥ c * n^2` (`frege_log_interface_inversion`);
    - Length–size tradeoff `⌈log(n + L)⌉ ≥ c' * n^2 / (S * (1 + log(S / n))^2)`
@@ -21,16 +33,25 @@ geometric, routing, compression, and extraction engines:
    - Uncapped total written size lower bound `Ω(n^2 * log(log n) / (log n)^3)`
      (`frege_uncapped_total_size`) via a self-contained layer-cake rank summation lemma
      (`sum_ge_of_rank_lower_bounds`) and harmonic lower bound (`harmonic_sum_ge_log`);
-   - Tight Hamming-graph length–size tradeoff `Ω(N^2 / S)` (`hamming_exact_tradeoff`) and uncapped
-     total size `Ω(N^2 * log(log N) / log N)` (`hamming_uncapped_total_size`);
-   - Exact Stieltjes derivative scale-change inequalities (`stieltjes_scale_change_bound`), inductive
-     padded-cost inflation bound on arbitrary formula trees (`padded_cost_inflation_bound`), and
-     moment-cap tradeoffs from `∑ s(F)^p ≥ c_p * N^{2p}` (`moment_cap_tradeoff`,
-     `quadratic_total_forces_large_line`).
+   - Hamming-graph $2/N$ path-edge probability (`hamming_path_edge_prob_eq_two_div_N`), symmetric-walk
+     squared-norm drift (`symmetric_walk_sq_norm_drift_eq_two`), tight length–size tradeoff
+     `Ω(N^2 / S)` (`hamming_exact_tradeoff`), and uncapped total size `Ω(N^2 * log(log N) / log N)`
+     (`hamming_uncapped_total_size`);
+   - Exact Stieltjes mixed-child merger derivative identity via `HasDerivAt`
+     (`stieltjes_mixed_child_merger_hasDerivAt`), Stieltjes derivative scale-change inequalities
+     (`stieltjes_scale_change_bound`), inductive padded-cost inflation bound on arbitrary formula
+     trees (`padded_cost_inflation_bound`), and moment-cap tradeoffs from `∑ s(F)^p ≥ c_p * N^{2p}`
+     (`moment_cap_tradeoff`, `quadratic_total_forces_large_line`).
 
 2. **Pillar 2 — Superlinear Unrestricted Boolean Lower Bounds at Arbitrarily Slow Degree Growth & Fixed-Degree Dichotomy:**
-   - Exact affine contraction iteration (`affine_contraction_iter`) and exact batch-volume
-     contradiction engine (`batch_descent_contradiction`) from OpenAI's Nov 24, 2026 volume theorem;
+   - Exact affine contraction iteration (`affine_contraction_iter`), projected-table common-linear-seed
+     pigeonhole existence and full-rank fiber cardinality over `ZMod 2`
+     (`common_linear_seed_pigeonhole_exists`, `common_linear_seed_surj_and_fiber_card`), and exact
+     batch-volume contradiction engine (`batch_descent_contradiction`) from OpenAI's Nov 24, 2026
+     volume theorem;
+   - Multi-layer butterfly multiplicative-weights telescoping, average-load, and potential-drop
+     inequalities (`butterfly_mw_telescoping`, `butterfly_mw_average_load_bound`,
+     `multiplicative_weights_potential_drop`);
    - Explicit superlinear lower bound `Ω(n * d(n)^c)` for any divergent degree schedule
      `d(n) ≤ log n` (`slow_degree_superlinear_bound`);
    - All-large-length superlinear lower bound `Ω(n * (log log n)^γ)` at degree
@@ -40,6 +61,8 @@ geometric, routing, compression, and extraction engines:
      (`question_rank_product_lower_bound`).
 
 3. **Pillar 3 — BSS Alternation Extraction, `PH_ℝ`/`PH_ℂ` Separation, Universal Quartic Collapse, & Uniform Compilation:**
+   - Vandermonde projection nonvanishing via `Polynomial.card_roots'` and finite-point separation
+     (`vandermonde_projection_nonvanishing`, `vandermonde_separates_finite_points`);
    - Linear-in-blocks degree-recurrence bound (`alternation_degree_recurrence`);
    - Alternation–size tradeoff `(k + 1) * log(s + N + 2) ≥ c * (log N)^2 / (log log N)^2`
      (`alternation_size_tradeoff`), growing block requirement `k(N) = Ω(log N / (log log N)^2)`
@@ -47,8 +70,10 @@ geometric, routing, compression, and extraction engines:
      (`not_in_PH_R`, `not_in_PH_C`);
    - Concrete real-algebraic universal inequality characterization
      (`universal_inequality_characterizes_graph`), sum-of-squares quartic positivity gadget
-     (`strict_positivity_sum_of_squares_equiv`), and three-way nonuniform collapse equivalence
-     (`nonuniform_PH_R_collapse_tfae`);
+     (`strict_positivity_sum_of_squares_equiv`), $st = 1$ division elimination
+     (`division_elimination_equiv`, `universal_quartic_division_free_equiv`), degree-$\le 4$
+     sum-of-squares system reduction on `MvPolynomial` (`quartic_sos_system_reduction`), and
+     three-way nonuniform collapse equivalence (`nonuniform_PH_R_collapse_tfae`);
    - Exact soundness and completeness of the uniform partial-to-total compiler under contaminated
      observations (`contaminated_sample_stability_characterizes_graph`) and integer output isolation
      (`integer_output_isolation_from_quarter_bound`).
@@ -1086,6 +1111,324 @@ theorem quadratic_total_forces_large_line {L : ℕ} {s : Fin L → ℝ} {N M c�
       linarith
   linarith
 
+/-! ### Pillar 1 Concrete Mathematical Engines (§§2.1–2.4) -/
+
+/-- Oriented vertex-edge incidence matrix entry `B_{e, v} = 1_{src e = v} - 1_{dst e = v}`. -/
+def edgeIncidence {V E : Type*} [DecidableEq V] (src dst : E → V) (e : E) (v : V) : ℝ :=
+  (if src e = v then (1 : ℝ) else 0) - (if dst e = v then (1 : ℝ) else 0)
+
+/-- Discrete graph Laplacian `(L φ)(v) = ∑_e B_{e, v} c_e (φ(src e) - φ(dst e))` on a finite graph. -/
+def graphLaplacian {V E : Type*} [Fintype E] [DecidableEq V]
+    (src dst : E → V) (c : E → ℝ) (φ : V → ℝ) (v : V) : ℝ :=
+  ∑ e : E, edgeIncidence src dst e v * (c e * (φ (src e) - φ (dst e)))
+
+/-- Dirichlet / Joule electrical energy `ℰ(φ) = ∑_e c_e (φ(src e) - φ(dst e))^2`. -/
+def dirichletEnergy {V E : Type*} [Fintype E]
+    (src dst : E → V) (c : E → ℝ) (φ : V → ℝ) : ℝ :=
+  ∑ e : E, c e * (φ (src e) - φ (dst e)) ^ 2
+
+/-- Discrete flow divergence `(div f)(v) = ∑_e B_{e, v} f_e`. -/
+def flowDivergence {V E : Type*} [Fintype E] [DecidableEq V]
+    (src dst : E → V) (f : E → ℝ) (v : V) : ℝ :=
+  ∑ e : E, edgeIncidence src dst e v * f e
+
+/-- Helper: summing `φ(v) * B_{e, v}` over all vertices recovers the discrete gradient `φ(src e) - φ(dst e)`. -/
+lemma sum_mul_edgeIncidence {V E : Type*} [Fintype V] [DecidableEq V]
+    (src dst : E → V) (φ : V → ℝ) (e : E) :
+    ∑ v : V, φ v * edgeIncidence src dst e v = φ (src e) - φ (dst e) := by
+  simp only [edgeIncidence, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
+/-- **Concrete §2.1 Electrical-Network / Joule Sum-of-Squares Identity (Discrete Divergence–Gradient Duality).**
+On any finite graph `(V, E, src, dst)` with edge conductances `c : E → ℝ` and vertex potential
+`φ : V → ℝ`:
+`∑_e c_e (φ(src e) - φ(dst e))^2 = ∑_v φ(v) (L φ)(v)`. -/
+theorem joule_sum_of_squares_duality {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (src dst : E → V) (c : E → ℝ) (φ : V → ℝ) :
+    dirichletEnergy src dst c φ = ∑ v : V, φ v * graphLaplacian src dst c φ v := by
+  dsimp only [dirichletEnergy, graphLaplacian]
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  have h1 : ∑ v : V, φ v * (edgeIncidence src dst e v * (c e * (φ (src e) - φ (dst e)))) =
+      (∑ v : V, φ v * edgeIncidence src dst e v) * (c e * (φ (src e) - φ (dst e))) := by
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun v _ => by ring
+  rw [h1, sum_mul_edgeIncidence]
+  ring
+
+/-- **Concrete §2.1 Joule Power-Conservation Polarization Identity:**
+`-∑_i p_i j_i = (1 / 4) * (∑_i (j_i - p_i)^2 - ∑_i (j_i + p_i)^2)`. -/
+theorem joule_power_polarization_identity {ι : Type*} (s : Finset ι) (p j : ι → ℝ) :
+    -(∑ i ∈ s, p i * j i) =
+      (1 / 4 : ℝ) * ((∑ i ∈ s, (j i - p i) ^ 2) - (∑ i ∈ s, (j i + p i) ^ 2)) := by
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+/-- **Concrete §2.1 Dirichlet Energy Cauchy–Schwarz Lower Bound (Thomson / Rayleigh Bound).**
+For any finite graph `(V, E, src, dst)` with positive conductances `c e > 0`, any current flow
+`f : E → ℝ` realizing external current injection `j = flowDivergence src dst f`, and any vertex
+potential `φ : V → ℝ`:
+`(∑_v j_v φ(v))^2 ≤ (∑_e f_e^2 / c_e) * ℰ(φ)`,
+and hence `ℰ(φ) ≥ (∑_v j_v φ(v))^2 / (∑_e f_e^2 / c_e)` whenever the denominator is positive. -/
+theorem dirichlet_energy_cauchy_schwarz_lower_bound
+    {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (src dst : E → V) (c f : E → ℝ) (φ : V → ℝ)
+    (hc : ∀ e : E, 0 < c e) :
+    let j := flowDivergence src dst f
+    (∑ v : V, j v * φ v) ^ 2 ≤ (∑ e : E, f e ^ 2 / c e) * dirichletEnergy src dst c φ ∧
+    (0 < ∑ e : E, f e ^ 2 / c e →
+      (∑ v : V, j v * φ v) ^ 2 / (∑ e : E, f e ^ 2 / c e) ≤ dirichletEnergy src dst c φ) := by
+  intro j
+  -- Step 1: Discrete divergence theorem (Tellegen's identity):
+  -- `∑_v j_v φ(v) = ∑_e f_e (φ(src e) - φ(dst e))`.
+  have htellegen : ∑ v : V, j v * φ v = ∑ e : E, f e * (φ (src e) - φ (dst e)) := by
+    dsimp only [j, flowDivergence]
+    simp_rw [Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    have h1 : ∑ v : V, edgeIncidence src dst e v * f e * φ v =
+        f e * ∑ v : V, φ v * edgeIncidence src dst e v := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun v _ => by ring
+    rw [h1, sum_mul_edgeIncidence]
+  -- Step 2: Cauchy–Schwarz on `a e = f e / √(c e)` and `b e = √(c e) * (φ(src e) - φ(dst e))`.
+  let a : E → ℝ := fun e => f e / Real.sqrt (c e)
+  let b : E → ℝ := fun e => Real.sqrt (c e) * (φ (src e) - φ (dst e))
+  have hab : ∀ e : E, a e * b e = f e * (φ (src e) - φ (dst e)) := by
+    intro e
+    have hsq : Real.sqrt (c e) ≠ 0 := (Real.sqrt_pos.2 (hc e)).ne'
+    dsimp only [a, b]
+    field_simp [hsq]
+  have ha2 : ∀ e : E, a e ^ 2 = f e ^ 2 / c e := by
+    intro e
+    dsimp only [a]
+    rw [div_pow, Real.sq_sqrt (hc e).le]
+  have hb2 : ∀ e : E, b e ^ 2 = c e * (φ (src e) - φ (dst e)) ^ 2 := by
+    intro e
+    dsimp only [b]
+    rw [mul_pow, Real.sq_sqrt (hc e).le]
+  have hcs : (∑ v : V, j v * φ v) ^ 2 ≤ (∑ e : E, f e ^ 2 / c e) * dirichletEnergy src dst c φ := by
+    rw [htellegen]
+    have hsum_ab : ∑ e : E, f e * (φ (src e) - φ (dst e)) = ∑ e : E, a e * b e :=
+      Finset.sum_congr rfl fun e _ => (hab e).symm
+    have hsum_a2 : ∑ e : E, f e ^ 2 / c e = ∑ e : E, a e ^ 2 :=
+      Finset.sum_congr rfl fun e _ => (ha2 e).symm
+    have hsum_b2 : dirichletEnergy src dst c φ = ∑ e : E, b e ^ 2 :=
+      Finset.sum_congr rfl fun e _ => (hb2 e).symm
+    rw [hsum_ab, hsum_a2, hsum_b2]
+    exact Finset.sum_mul_sq_le_sq_mul_sq Finset.univ a b
+  exact ⟨hcs, fun hpos => (div_le_iff₀ hpos).2 (by linarith)⟩
+
+/-- **Concrete §2.3 Hamming-Graph Exact `2 / N` Edge-Traversal Probability Identity.**
+On the Hamming graph `[q]^D` (`D ≥ 1`, `q ≥ 2`, `N = q^{D+1}`), consider two independent uniform
+vertices `a, b : Fin D → Fin q` routed by changing coordinates `0, 1, …, D - 1` in order.
+For any fixed undirected Hamming edge `{u, v}` differing only at coordinate `k : Fin D`
+(`u k ≠ v k`, `∀ j ≠ k, u j = v j`), the EXACT number of ordered pairs `(a, b)` whose canonical
+Hamming path traverses `{u, v}` is `2 * q ^ (D - 1)`, and the exact uniform traversal probability
+equals `2 / q ^ (D + 1) = 2 / N`! -/
+theorem hamming_path_edge_prob_eq_two_div_N {D q : ℕ} (hD : 1 ≤ D) (hq : 2 ≤ q)
+    (k : Fin D) (u v : Fin D → Fin q)
+    (hdiff : u k ≠ v k) :
+    let S : Finset ((Fin D → Fin q) × (Fin D → Fin q)) :=
+      Finset.univ.filter fun p =>
+        (∀ j : Fin D, j < k → p.2 j = u j) ∧
+        (∀ j : Fin D, k < j → p.1 j = u j) ∧
+        ((p.1 k = u k ∧ p.2 k = v k) ∨ (p.1 k = v k ∧ p.2 k = u k))
+    S.card = 2 * q ^ (D - 1) ∧
+    (S.card : ℝ) / ((Fintype.card ((Fin D → Fin q) × (Fin D → Fin q)) : ℕ) : ℝ) =
+      (2 : ℝ) / ((q : ℝ) ^ (D + 1)) := by
+  intro S
+  -- Construct an explicit bijection `e : Bool × ({j : Fin D // j ≠ k} → Fin q) ≃ S`:
+  -- the `Bool` chooses `(u k, v k)` vs `(v k, u k)` at coordinate `k`, and the free function gives
+  -- `a j` for `j < k` and `b j` for `j > k`!
+  let T := Bool × ({j : Fin D // j ≠ k} → Fin q)
+  let toS : T → (Fin D → Fin q) × (Fin D → Fin q) := fun ⟨dir, free⟩ =>
+    (fun j =>
+      if hjk : j = k then (if dir then u k else v k)
+      else if j < k then free ⟨j, hjk⟩ else u j,
+     fun j =>
+      if hjk : j = k then (if dir then v k else u k)
+      else if j < k then u j else free ⟨j, hjk⟩)
+  have htoS_mem : ∀ t : T, toS t ∈ S := by
+    rintro ⟨dir, free⟩
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
+    · intro j hjk
+      have hne : j ≠ k := ne_of_lt hjk
+      simp [toS, hne, hjk]
+    · intro j hkj
+      have hne : j ≠ k := ne_of_gt hkj
+      have hnotlt : ¬ (j < k) := not_lt.2 (le_of_lt hkj)
+      simp [toS, hne, hnotlt]
+    · cases dir <;> simp [toS]
+  let fromS : {p // p ∈ S} → T := fun ⟨p, _⟩ =>
+    (decide (p.1 k = u k), fun ⟨j, _⟩ => if j < k then p.1 j else p.2 j)
+  have hleft : ∀ t : T, fromS ⟨toS t, htoS_mem t⟩ = t := by
+    rintro ⟨dir, free⟩
+    ext
+    · cases dir <;> simp [fromS, toS, hdiff.symm]
+    · rename_i x
+      rcases x with ⟨j, hjk⟩
+      by_cases hlt : j < k
+      · simp [fromS, toS, hjk, hlt]
+      · simp [fromS, toS, hjk, hlt]
+  have hright : ∀ p : {p // p ∈ S}, (⟨toS (fromS p), htoS_mem (fromS p)⟩ : {p // p ∈ S}) = p := by
+    rintro ⟨⟨a, b⟩, hp⟩
+    rcases (Finset.mem_filter.1 hp).2 with ⟨hlow, hhi, hmid⟩
+    dsimp only at hlow hhi hmid
+    apply Subtype.ext
+    apply Prod.ext
+    · funext j
+      dsimp only [toS, fromS]
+      by_cases hjk : j = k
+      · subst hjk
+        rcases hmid with ⟨ha, _⟩ | ⟨ha, _⟩
+        · simp [ha]
+        · simp [ha, hdiff.symm]
+      · by_cases hlt : j < k
+        · simp [hjk, hlt]
+        · have hgt : k < j := lt_of_le_of_ne (not_lt.1 hlt) (Ne.symm hjk)
+          simp [hjk, hlt, (hhi j hgt).symm]
+    · funext j
+      dsimp only [toS, fromS]
+      by_cases hjk : j = k
+      · subst hjk
+        rcases hmid with ⟨ha, hb⟩ | ⟨ha, hb⟩
+        · simp [ha, hb]
+        · simp [ha, hb, hdiff.symm]
+      · by_cases hlt : j < k
+        · simp [hjk, hlt, (hlow j hlt).symm]
+        · simp [hjk, hlt]
+  let eqv : T ≃ {p // p ∈ S} :=
+    { toFun := fun t => ⟨toS t, htoS_mem t⟩
+      invFun := fromS
+      left_inv := hleft
+      right_inv := hright }
+  have hcard_S : S.card = 2 * q ^ (D - 1) := by
+    have h1 : Fintype.card {p // p ∈ S} = Fintype.card T := (Fintype.card_congr eqv).symm
+    rw [Fintype.card_coe] at h1
+    rw [h1]
+    simp only [T, Fintype.card_prod, Fintype.card_bool, Fintype.card_pi, Finset.prod_const,
+      Fintype.card_fin]
+    congr 1
+    have hsub : Fintype.card {j : Fin D // j ≠ k} = D - 1 := by
+      have h := Fintype.card_subtype_compl (fun j : Fin D => j = k)
+      simp only [Fintype.card_fin, Fintype.card_unique] at h
+      exact h
+    rw [Finset.card_univ, hsub]
+  refine ⟨hcard_S, ?_⟩
+  rw [hcard_S]
+  have htot : Fintype.card ((Fin D → Fin q) × (Fin D → Fin q)) = q ^ D * q ^ D := by
+    simp [Fintype.card_prod, Fintype.card_pi, Finset.prod_const, Fintype.card_fin]
+  rw [htot]
+  have hq_ne : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hD_split : D = (D - 1) + 1 := by omega
+  push_cast
+  calc
+    (2 * (q : ℝ) ^ (D - 1)) / ((q : ℝ) ^ D * (q : ℝ) ^ D)
+        = (2 * (q : ℝ) ^ (D - 1)) / ((q : ℝ) ^ (D - 1) * (q : ℝ) ^ (D + 1)) := by
+          congr 1
+          rw [← pow_add, ← pow_add]
+          congr 1; omega
+    _ = 2 / (q : ℝ) ^ (D + 1) := by
+          field_simp [pow_ne_zero (D - 1) hq_ne, pow_ne_zero (D + 1) hq_ne]
+
+/-- **Concrete §2.1 Symmetric Random-Walk Single-Step Squared-Norm Drift Identity:**
+Replacing `(α_i, α_j)` by `(α_i + 1, α_j - 1)` or `(α_i - 1, α_j + 1)` with probability `1/2` each
+increases `α_i^2 + α_j^2` by exactly `2` in conditional expectation. -/
+theorem symmetric_walk_sq_norm_drift_eq_two (a b : ℝ) :
+    (1 / 2 : ℝ) * ((a + 1) ^ 2 + (b - 1) ^ 2) +
+      (1 / 2 : ℝ) * ((a - 1) ^ 2 + (b + 1) ^ 2) - (a ^ 2 + b ^ 2) = 2 := by
+  ring
+
+/-- **Concrete §2.4 Exact Stieltjes Mixed-Child Merger Derivative Identity (`HasDerivAt`).**
+For one false child `g_i` and one true child `g_j` merging at common damping `v > 0` via
+`g(v)⁻¹ = g_i(v)⁻¹ + c * v * g_j(v)` (with `k = c * v`, `v ∂_v k = k`), genuine real
+differentiation proves the exact `+v ∂_v(g⁻¹)` sign identity:
+1. `HasDerivAt (fun t => (g t)⁻¹) D_inv v` and `HasDerivAt g (-(g v)^2 * D_inv) v`;
+2. `+v * D_inv = (g v)⁻¹^2 * d = (g_i v)⁻¹^2 * d_i + (c * v) * (g_j v - d_j)` where
+   `d = -v g'(v)`, `d_i = -v g_i'(v)`, `d_j = -v g_j'(v)`;
+3. In bounded contractions `a = (1 + g)⁻¹`, `b = 1 - a`, `Δ = a^2 d`, the exact cleared-denominator
+   identity `b_i^2 * a_j^2 * Δ = b^2 * (a_j^2 * Δ_i + (c * v) * b_i^2 * (a_j * b_j - Δ_j))` holds! -/
+theorem stieltjes_mixed_child_merger_hasDerivAt
+    {g_i g_j : ℝ → ℝ} {v c g_i' g_j' : ℝ}
+    (hv : 0 < v) (hc : 0 ≤ c)
+    (hgi_pos : 0 < g_i v) (hgj_pos : 0 < g_j v)
+    (hdi : HasDerivAt g_i g_i' v)
+    (hdj : HasDerivAt g_j g_j' v) :
+    let g_inv : ℝ → ℝ := fun t => (g_i t)⁻¹ + c * t * g_j t
+    let g : ℝ → ℝ := fun t => (g_inv t)⁻¹
+    let D_inv : ℝ := -(g_i v ^ 2)⁻¹ * g_i' + c * g_j v + c * v * g_j'
+    let g' : ℝ := -(g v ^ 2) * D_inv
+    let d : ℝ := -v * g'
+    let d_i : ℝ := -v * g_i'
+    let d_j : ℝ := -v * g_j'
+    HasDerivAt g_inv D_inv v ∧
+    HasDerivAt g g' v ∧
+    v * D_inv = (g v)⁻¹ ^ 2 * d ∧
+    (g v)⁻¹ ^ 2 * d = (g_i v)⁻¹ ^ 2 * d_i + (c * v) * (g_j v - d_j) ∧
+    (let a := (1 + g v)⁻¹; let b := 1 - a; let Δ := a ^ 2 * d
+     let a_i := (1 + g_i v)⁻¹; let b_i := 1 - a_i; let Δ_i := a_i ^ 2 * d_i
+     let a_j := (1 + g_j v)⁻¹; let b_j := 1 - a_j; let Δ_j := a_j ^ 2 * d_j
+     b_i ^ 2 * a_j ^ 2 * Δ =
+       b ^ 2 * (a_j ^ 2 * Δ_i + (c * v) * b_i ^ 2 * (a_j * b_j - Δ_j))) := by
+  intro g_inv g D_inv g' d d_i d_j
+  have hginv_pos : 0 < g_inv v := by
+    dsimp only [g_inv]
+    have h1 : 0 < (g_i v)⁻¹ := inv_pos.2 hgi_pos
+    have h2 : 0 ≤ c * v * g_j v := by positivity
+    linarith
+  have hg_pos : 0 < g v := inv_pos.2 hginv_pos
+  have hderiv_inv_gi : HasDerivAt (fun t => (g_i t)⁻¹) (-g_i' / g_i v ^ 2) v :=
+    hdi.inv hgi_pos.ne'
+  have hderiv_ct : HasDerivAt (fun t => c * t) c v := by
+    simpa using (hasDerivAt_id v).const_mul c
+  have hderiv_prod : HasDerivAt (fun t => c * t * g_j t) (c * g_j v + c * v * g_j') v :=
+    hderiv_ct.mul hdj
+  have hderiv_ginv : HasDerivAt g_inv D_inv v := by
+    have hadd : HasDerivAt g_inv (-g_i' / g_i v ^ 2 + (c * g_j v + c * v * g_j')) v :=
+      hderiv_inv_gi.add hderiv_prod
+    have hEq : -g_i' / g_i v ^ 2 + (c * g_j v + c * v * g_j') = D_inv := by
+      dsimp only [D_inv]
+      field_simp [hgi_pos.ne']
+      ring
+    rwa [hEq] at hadd
+  have hderiv_g : HasDerivAt g g' v := by
+    have hinv : HasDerivAt g (-D_inv / g_inv v ^ 2) v := hderiv_ginv.inv hginv_pos.ne'
+    have hEq : -D_inv / g_inv v ^ 2 = g' := by
+      dsimp only [g', g]
+      field_simp [hginv_pos.ne']
+    rwa [hEq] at hinv
+  have hpos_sign : v * D_inv = (g v)⁻¹ ^ 2 * d := by
+    dsimp only [d, g', g]
+    field_simp [hginv_pos.ne']
+  have hmerger : (g v)⁻¹ ^ 2 * d = (g_i v)⁻¹ ^ 2 * d_i + (c * v) * (g_j v - d_j) := by
+    rw [← hpos_sign]
+    dsimp only [D_inv, d_i, d_j]
+    field_simp [hgi_pos.ne']
+    ring
+  refine ⟨hderiv_ginv, hderiv_g, hpos_sign, hmerger, ?_⟩
+  dsimp only
+  have h1g : (1 + g v) ≠ 0 := by linarith
+  have h1gi : (1 + g_i v) ≠ 0 := by linarith
+  have h1gj : (1 + g_j v) ≠ 0 := by linarith
+  have hb_eq : 1 - (1 + g v)⁻¹ = g v * (1 + g v)⁻¹ := by
+    field_simp [h1g]; ring
+  have hbi_eq : 1 - (1 + g_i v)⁻¹ = g_i v * (1 + g_i v)⁻¹ := by
+    field_simp [h1gi]; ring
+  have hbj_eq : 1 - (1 + g_j v)⁻¹ = g_j v * (1 + g_j v)⁻¹ := by
+    field_simp [h1gj]; ring
+  rw [hb_eq, hbi_eq, hbj_eq]
+  have hmul_eq : g v ^ 2 * (g_i v)⁻¹ ^ 2 * d_i + g v ^ 2 * (c * v) * (g_j v - d_j) = d := by
+    have h1 := congrArg (fun x => g v ^ 2 * x) hmerger
+    have hlhs : g v ^ 2 * ((g v)⁻¹ ^ 2 * d) = d := by field_simp [hg_pos.ne']
+    rw [hlhs, mul_add] at h1
+    linarith
+  rw [← hmul_eq]
+  field_simp [h1g, h1gi, h1gj, hg_pos.ne', hgi_pos.ne', hgj_pos.ne']
+
 end Pillar1
 
 /-! ============================================================================
@@ -1407,6 +1750,427 @@ theorem question_rank_product_lower_bound {q : ℕ} {M r : ℝ} (hM : 2 ≤ M)
   have hlhs : Real.exp ((r / (M - 1)) * Real.log M) = M ^ (r / (M - 1)) := by
     rw [mul_comm, ← Real.rpow_def_of_pos hM_pos]
   rwa [hlhs] at hexp
+
+/-! ### Pillar 2 Concrete Mathematical Engines (§§3.1–3.4) -/
+
+/-- **Concrete Lemma 3.2(a) Projected-Table Common-Seed Pigeonhole Counting Bound on `Finset`s.**
+For `u` virtual bits, sparsity `b`, and `k` seed bits over `𝔽₂ = ZMod 2`:
+if the number of nonempty subsets `S ⊆ Fin u` of size `1 ≤ |S| ≤ b` is strictly less than `2 ^ k`,
+then there EXISTS a fixed binary matrix `M : Fin u → Fin k → ZMod 2` whose rows on EVERY subset
+`I : Finset (Fin u)` of size `|I| ≤ b` are linearly independent over `ZMod 2`! -/
+theorem common_linear_seed_pigeonhole_exists {u b k : ℕ}
+    (hcount : ((Finset.univ : Finset (Finset (Fin u))).filter
+      (fun S => 1 ≤ S.card ∧ S.card ≤ b)).card < 2 ^ k) :
+    ∃ M : Fin u → Fin k → ZMod 2,
+      ∀ I : Finset (Fin u), I.card ≤ b →
+        LinearIndependent (ZMod 2) (fun i : I => M i.1) := by
+  classical
+  let AllMats : Finset (Fin u → Fin k → ZMod 2) := Finset.univ
+  let BadSubsets : Finset (Finset (Fin u)) :=
+    Finset.univ.filter (fun S => 1 ≤ S.card ∧ S.card ≤ b)
+  let BadFor : Finset (Fin u) → Finset (Fin u → Fin k → ZMod 2) :=
+    fun S => AllMats.filter (fun M => ∑ i ∈ S, M i = 0)
+  -- For any nonempty subset `S`, fixing all rows outside one chosen `i₀ ∈ S` uniquely determines
+  -- `M i₀ = -∑_{i ∈ S.erase i₀} M i`, so `(BadFor S).card * 2^k = AllMats.card`!
+  have hbad_card : ∀ S ∈ BadSubsets, (BadFor S).card * 2 ^ k = AllMats.card := by
+    intro S hS
+    have hSne : S.Nonempty := Finset.card_pos.1 (by
+      have := (Finset.mem_filter.1 hS).2.1; omega)
+    rcases hSne with ⟨i₀, hi₀⟩
+    -- Bijection `BadFor S × (Fin k → ZMod 2) ≃ (Fin u → Fin k → ZMod 2)` adding `v` to row `i₀`!
+    let e : {M // M ∈ BadFor S} × (Fin k → ZMod 2) ≃ (Fin u → Fin k → ZMod 2) :=
+      { toFun := fun ⟨⟨M, _⟩, v⟩ i => if i = i₀ then M i₀ + v else M i
+        invFun := fun N =>
+          (⟨fun i => if i = i₀ then -(∑ j ∈ S.erase i₀, N j) else N i, by
+              rw [Finset.mem_filter]
+              refine ⟨Finset.mem_univ _, ?_⟩
+              rw [← Finset.add_sum_erase S _ hi₀]
+              have hrest : ∑ j ∈ S.erase i₀,
+                  (if j = i₀ then -(∑ l ∈ S.erase i₀, N l) else N j) =
+                  ∑ j ∈ S.erase i₀, N j :=
+                Finset.sum_congr rfl fun j hj => by rw [ite_eq_right (Finset.ne_of_mem_erase hj)]
+              rw [ite_eq_left rfl, hrest, neg_add_cancel]⟩,
+           N i₀ + ∑ j ∈ S.erase i₀, N j)
+        left_inv := by
+          rintro ⟨⟨M, hM⟩, v⟩
+          have hMsum : ∑ j ∈ S, M j = 0 := (Finset.mem_filter.1 hM).2
+          have hMi₀ : M i₀ = -(∑ j ∈ S.erase i₀, M j) := by
+            rw [← Finset.add_sum_erase S M hi₀] at hMsum
+            exact eq_neg_of_add_eq_zero_left hMsum
+          have herase : ∑ j ∈ S.erase i₀, (if j = i₀ then M i₀ + v else M j) =
+              ∑ j ∈ S.erase i₀, M j :=
+            Finset.sum_congr rfl fun j hj => by rw [ite_eq_right (Finset.ne_of_mem_erase hj)]
+          ext
+          · rename_i i j
+            by_cases hi : i = i₀
+            · subst hi
+              simp only [ite_true, herase]
+              exact congrFun hMi₀.symm j
+            · simp [hi]
+          · rename_i j
+            simp only [ite_true, herase, Pi.add_apply]
+            have hadd : (M i₀ + v + ∑ l ∈ S.erase i₀, M l) j = v j := by
+              have h0 : M i₀ + ∑ l ∈ S.erase i₀, M l = 0 := by
+                rw [Finset.add_sum_erase S M hi₀]; exact hMsum
+              have : M i₀ + v + ∑ l ∈ S.erase i₀, M l = (M i₀ + ∑ l ∈ S.erase i₀, M l) + v := by abel
+              rw [this, h0, zero_add]
+            simpa [Pi.add_apply] using hadd
+        right_inv := by
+          intro N
+          ext i j
+          by_cases hi : i = i₀
+          · subst hi
+            simp only [ite_true, Pi.add_apply, Pi.neg_apply]
+            ring
+          · simp [hi] }
+    have hcard := Fintype.card_congr e
+    rw [Fintype.card_prod, Fintype.card_coe] at hcard
+    have hcard_vec : Fintype.card (Fin k → ZMod 2) = 2 ^ k := by
+      simp [ZMod.card]
+    rw [hcard_vec] at hcard
+    simpa [AllMats] using hcard
+  -- Union bound: `|(⋃_{S ∈ BadSubsets} BadFor S)| * 2^k ≤ BadSubsets.card * AllMats.card < 2^k * AllMats.card`.
+  let BadAll : Finset (Fin u → Fin k → ZMod 2) := BadSubsets.biUnion BadFor
+  have hlt : BadAll.card < AllMats.card := by
+    have hmul_le : BadAll.card * 2 ^ k ≤ BadSubsets.card * AllMats.card := by
+      calc
+        BadAll.card * 2 ^ k
+            ≤ (∑ S ∈ BadSubsets, (BadFor S).card) * 2 ^ k :=
+              Nat.mul_le_mul_right _ (Finset.card_biUnion_le)
+        _ = ∑ S ∈ BadSubsets, (BadFor S).card * 2 ^ k := Finset.sum_mul _ _ _
+        _ = ∑ S ∈ BadSubsets, AllMats.card :=
+              Finset.sum_congr rfl fun S hS => hbad_card S hS
+        _ = BadSubsets.card * AllMats.card := by simp
+    have hAll_pos : 0 < AllMats.card := by
+      simp [AllMats, Fintype.card_pi, ZMod.card]
+    have hstrict : BadSubsets.card * AllMats.card < 2 ^ k * AllMats.card :=
+      Nat.mul_lt_mul_of_pos_right hcount hAll_pos
+    have hlt_mul : BadAll.card * 2 ^ k < AllMats.card * 2 ^ k := by
+      rw [Nat.mul_comm (2 ^ k) AllMats.card] at hstrict
+      exact lt_of_le_of_lt hmul_le hstrict
+    exact Nat.lt_of_mul_lt_mul_right hlt_mul
+  -- Pigeonhole: `(AllMats \ BadAll).Nonempty` yields a matrix avoiding EVERY `BadFor S`!
+  have hne : (AllMats \ BadAll).Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hemp
+    have hsub : AllMats ⊆ BadAll := Finset.sdiff_eq_empty_iff_subset.1 hemp
+    have := Finset.card_le_card hsub
+    omega
+  rcases hne with ⟨M, hM⟩
+  rw [Finset.mem_sdiff] at hM
+  refine ⟨M, fun I hIb => ?_⟩
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  by_contra hnotall0
+  push Not at hnotall0
+  -- Support `S = {i ∈ I | c i ≠ 0}` is nonempty with `S.card ≤ I.card ≤ b` and `∑_{i ∈ S} M i = 0`!
+  let S : Finset (Fin u) := I.filter fun i => ∃ hi : i ∈ I, c ⟨i, hi⟩ ≠ 0
+  have hS_sub : S ⊆ I := Finset.filter_subset _ I
+  have hS_ne : S.Nonempty := by
+    rcases hnotall0 with ⟨⟨i, hi⟩, hci⟩
+    exact ⟨i, Finset.mem_filter.2 ⟨hi, hi, hci⟩⟩
+  have hS_mem : S ∈ BadSubsets := by
+    rw [Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, Finset.card_pos.2 hS_ne, le_trans (Finset.card_le_card hS_sub) hIb⟩
+  have hS_sum : ∑ i ∈ S, M i = 0 := by
+    have hsum_eq : ∑ i : I, c i • M i.1 = ∑ i ∈ S, M i := by
+      have h1 : ∑ i : I, c i • M i.1 = ∑ i ∈ I.attach, c i • M i.1 := rfl
+      rw [h1]
+      have h2 : ∑ i ∈ I.attach, c i • M i.1 =
+          ∑ i ∈ I, if hi : i ∈ I then c ⟨i, hi⟩ • M i else 0 := by
+        rw [← Finset.sum_attach I (fun i => if hi : i ∈ I then c ⟨i, hi⟩ • M i else 0)]
+        refine Finset.sum_congr rfl fun i _ => by simp [i.2]
+      rw [h2]
+      have h3 : ∑ i ∈ I, (if hi : i ∈ I then c ⟨i, hi⟩ • M i else 0) =
+          ∑ i ∈ S, M i := by
+        rw [← Finset.sum_subset hS_sub]
+        · refine Finset.sum_congr rfl fun i hiS => ?_
+          rcases (Finset.mem_filter.1 hiS).2 with ⟨hiI, hci_ne⟩
+          rw [dite_eq_left hiI]
+          have hci1 : c ⟨i, hiI⟩ = 1 := by
+            generalize hz : c ⟨i, hiI⟩ = z at hci_ne ⊢
+            fin_cases z
+            · exact absurd rfl hci_ne
+            · rfl
+          rw [hci1, one_smul]
+        · intro i hiI hiNotS
+          rw [dite_eq_left hiI]
+          have hci0 : c ⟨i, hiI⟩ = 0 := by
+            by_contra hne
+            exact hiNotS (Finset.mem_filter.2 ⟨hiI, hiI, hne⟩)
+          rw [hci0, zero_smul]
+      exact h3
+    rw [← hsum_eq]
+    exact hc
+  have hM_bad : M ∈ BadAll := Finset.mem_biUnion.2 ⟨S, hS_mem, Finset.mem_filter.2 ⟨Finset.mem_univ _, hS_sum⟩⟩
+  exact hM.2 hM_bad
+
+/-- **Concrete Lemma 3.2(b) Exact Surjectivity & Fiber Size `2^{k - |I|}` of a Full-Row-Rank Seed.**
+Whenever a binary linear map `M : Fin u → Fin k → ZMod 2` has linearly independent rows on `I`,
+the restricted linear map `φ_I : (Fin k → ZMod 2) →ₗ[ZMod 2] (I → ZMod 2)` is surjective and EVERY
+target assignment `y : I → ZMod 2` has exactly `2 ^ (k - I.card)` preimages! -/
+theorem common_linear_seed_surj_and_fiber_card {u k : ℕ}
+    (M : Fin u → Fin k → ZMod 2) (I : Finset (Fin u))
+    (hind : LinearIndependent (ZMod 2) (fun i : I => M i.1)) :
+    let φ : (Fin k → ZMod 2) →ₗ[ZMod 2] (I → ZMod 2) :=
+      { toFun := fun x i => ∑ j : Fin k, M i.1 j * x j
+        map_add' := fun x₁ x₂ => by ext i; simp [mul_add, Finset.sum_add_distrib]
+        map_smul' := fun c x => by
+          ext i; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun j _ => by ring }
+    Function.Surjective φ ∧
+    ∀ y : I → ZMod 2, (Finset.univ.filter fun x => φ x = y).card = 2 ^ (k - I.card) := by
+  classical
+  intro φ
+  have hI_le : I.card ≤ k := by
+    have h1 := hind.fintype_card_le_finrank
+    simpa [Module.finrank_fin_fun, Fintype.card_coe] using h1
+  -- Surjectivity via `Matrix.rank_transpose`: `M_Iᵀ` is injective by `hind`, so `rank(M_I) = |I|`.
+  have hsurj : Function.Surjective φ := by
+    let MI : Matrix I (Fin k) (ZMod 2) := Matrix.of fun i j => M i.1 j
+    have hφ_eq : φ = Matrix.mulVecLin MI := by
+      ext x i; simp [φ, MI, Matrix.mulVec, dotProduct]
+    have hT_inj : Function.Injective (Matrix.mulVecLin MI.transpose) := by
+      rw [injective_iff_map_eq_zero]
+      intro c hc
+      have hrel : ∑ i : I, c i • M i.1 = 0 := by
+        funext j
+        have hj := congrFun hc j
+        simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+          MI, Matrix.of_apply, Pi.zero_apply] at hj
+        simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+        have hcomm : ∑ i : I, c i * M i.1 j = ∑ i : I, M i.1 j * c i :=
+          Finset.sum_congr rfl fun i _ => mul_comm _ _
+        rw [hcomm]
+        exact hj
+      exact funext ((Fintype.linearIndependent_iff.1 hind) c hrel)
+    have hrank_T : MI.transpose.rank = I.card := by
+      rw [Matrix.rank, LinearMap.finrank_range_of_inj hT_inj, Module.finrank_pi_fintype]
+      simp [Module.finrank_self]
+    have hrank_φ : Module.finrank (ZMod 2) (LinearMap.range φ) =
+        Module.finrank (ZMod 2) (I → ZMod 2) := by
+      have h1 : MI.rank = Module.finrank (ZMod 2) (LinearMap.range φ) := by
+        rw [Matrix.rank, hφ_eq]
+      rw [← h1, ← Matrix.rank_transpose, hrank_T, Module.finrank_pi_fintype]
+      simp [Module.finrank_self]
+    rw [← LinearMap.range_eq_top]
+    exact Submodule.eq_top_of_finrank_eq hrank_φ
+  refine ⟨hsurj, fun y => ?_⟩
+  rcases hsurj y with ⟨x₀, hx₀⟩
+  -- Every fiber `{x | φ x = y}` is a translate `x₀ + ker φ` of the kernel.
+  have hfib_eq : (Finset.univ.filter fun x => φ x = y).card = Fintype.card (LinearMap.ker φ) := by
+    let e : {x // x ∈ Finset.univ.filter (fun x => φ x = y)} ≃ LinearMap.ker φ :=
+      { toFun := fun ⟨x, hx⟩ => ⟨x - x₀, by
+          rw [LinearMap.mem_ker, map_sub, (Finset.mem_filter.1 hx).2, hx₀, sub_self]⟩
+        invFun := fun ⟨z, hz⟩ => ⟨z + x₀, by
+          rw [Finset.mem_filter]
+          refine ⟨Finset.mem_univ _, ?_⟩
+          rw [map_add, LinearMap.mem_ker.1 hz, zero_add, hx₀]⟩
+        left_inv := fun ⟨x, _⟩ => Subtype.ext (sub_add_cancel x x₀)
+        right_inv := fun ⟨z, _⟩ => Subtype.ext (add_sub_cancel_right z x₀) }
+    rw [← Fintype.card_coe]
+    exact Fintype.card_congr e
+  rw [hfib_eq]
+  have hker_dim : Module.finrank (ZMod 2) (LinearMap.ker φ) = k - I.card := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker φ
+    rw [LinearMap.range_eq_top.2 hsurj, finrank_top, Module.finrank_fin_fun] at hrn
+    have hdim_I : Module.finrank (ZMod 2) (I → ZMod 2) = I.card := by
+      rw [Module.finrank_pi, Fintype.card_coe]
+    rw [hdim_I] at hrn
+    omega
+  have hcard_ker := Module.card_eq_pow_finrank (K := ZMod 2) (V := LinearMap.ker φ)
+  rw [hker_dim, ZMod.card] at hcard_ker
+  exact_mod_cast hcard_ker
+
+/-- **Concrete Lemma 3.3(a) Butterfly-Routing Multiplicative-Weights One-Step & Exponential Telescoping Bound.**
+If nonnegative link prices `λ t j` obey the multiplicative update `λ (t + 1) j = λ t j * (1 + a t j / H)`
+(`H > 0`) and at each round `t < T` the universal price inequality `∑_j λ t j * a t j ≤ M * ∑_j λ t j`
+holds (`M ≥ 0`), then:
+1. One-step growth: `∑_j λ (t + 1) j ≤ (1 + M / H) * ∑_j λ t j`;
+2. Exponential telescoping: `∑_j λ T j ≤ (1 + M / H)^T * ∑_j λ 0 j ≤ exp(M * T / H) * ∑_j λ 0 j`. -/
+theorem butterfly_mw_telescoping {ι : Type*} (s : Finset ι) (T : ℕ) {H M : ℝ}
+    (hH : 0 < H) (hM : 0 ≤ M)
+    (lam a : ℕ → ι → ℝ)
+    (hlam0 : ∀ j ∈ s, 0 ≤ lam 0 j)
+    (ha_nonneg : ∀ t < T, ∀ j ∈ s, 0 ≤ a t j)
+    (hupdate : ∀ t < T, ∀ j ∈ s, lam (t + 1) j = lam t j * (1 + a t j / H))
+    (hprice : ∀ t < T, ∑ j ∈ s, lam t j * a t j ≤ M * ∑ j ∈ s, lam t j) :
+    (∀ t < T, ∑ j ∈ s, lam (t + 1) j ≤ (1 + M / H) * ∑ j ∈ s, lam t j) ∧
+    ∑ j ∈ s, lam T j ≤ (1 + M / H) ^ T * ∑ j ∈ s, lam 0 j ∧
+    ∑ j ∈ s, lam T j ≤ Real.exp (M * (T : ℝ) / H) * ∑ j ∈ s, lam 0 j := by
+  have hlam_nonneg : ∀ t ≤ T, ∀ j ∈ s, 0 ≤ lam t j := by
+    intro t ht
+    induction t with
+    | zero => exact hlam0
+    | succ t ih =>
+      intro j hj
+      have hprev := ih (Nat.le_of_succ_le ht) j hj
+      have ha := ha_nonneg t ht j hj
+      rw [hupdate t ht j hj]
+      positivity
+  have hone : ∀ t < T, ∑ j ∈ s, lam (t + 1) j ≤ (1 + M / H) * ∑ j ∈ s, lam t j := by
+    intro t ht
+    have hrew : ∑ j ∈ s, lam (t + 1) j =
+        (∑ j ∈ s, lam t j) + (∑ j ∈ s, lam t j * a t j) / H := by
+      rw [Finset.sum_div, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [hupdate t ht j hj]
+      ring
+    rw [hrew]
+    have hdiv : (∑ j ∈ s, lam t j * a t j) / H ≤ (M * ∑ j ∈ s, lam t j) / H :=
+      div_le_div_of_nonneg_right (hprice t ht) hH.le
+    have hrhs : (∑ j ∈ s, lam t j) + (M * ∑ j ∈ s, lam t j) / H =
+        (1 + M / H) * ∑ j ∈ s, lam t j := by
+      ring
+    linarith
+  have hpow : ∀ t ≤ T, ∑ j ∈ s, lam t j ≤ (1 + M / H) ^ t * ∑ j ∈ s, lam 0 j := by
+    intro t ht
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      have h1 := hone t ht
+      have h2 := ih (Nat.le_of_succ_le ht)
+      have hbase : 0 ≤ 1 + M / H := by positivity
+      calc
+        ∑ j ∈ s, lam (t + 1) j ≤ (1 + M / H) * ∑ j ∈ s, lam t j := h1
+        _ ≤ (1 + M / H) * ((1 + M / H) ^ t * ∑ j ∈ s, lam 0 j) :=
+              mul_le_mul_of_nonneg_left h2 hbase
+        _ = (1 + M / H) ^ (t + 1) * ∑ j ∈ s, lam 0 j := by rw [pow_succ']; ring
+  have hT := hpow T (le_refl T)
+  have hexp_step : (1 + M / H) ^ T ≤ Real.exp (M * (T : ℝ) / H) := by
+    have h1 : 1 + M / H ≤ Real.exp (M / H) := by
+      have := Real.add_one_le_exp (M / H)
+      linarith
+    calc
+      (1 + M / H) ^ T ≤ (Real.exp (M / H)) ^ T := pow_le_pow_left₀ (by positivity) h1 T
+      _ = Real.exp ((T : ℝ) * (M / H)) := (Real.exp_nat_mul (M / H) T).symm
+      _ = Real.exp (M * (T : ℝ) / H) := by congr 1; ring
+  have hsum0_nonneg : 0 ≤ ∑ j ∈ s, lam 0 j := Finset.sum_nonneg hlam0
+  refine ⟨hone, hT, le_trans hT (mul_le_mul_of_nonneg_right hexp_step hsum0_nonneg)⟩
+
+/-- Helper: `exp(x / 2) ≤ 1 + x` for all `0 ≤ x ≤ 1`. -/
+lemma exp_half_le_one_add {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    Real.exp (x / 2) ≤ 1 + x := by
+  have hneg : 1 - x / 2 ≤ Real.exp (-(x / 2)) := by
+    have := Real.add_one_le_exp (-(x / 2))
+    linarith
+  have hprod_ge : 1 ≤ (1 + x) * (1 - x / 2) := by nlinarith
+  have hexp_pos : 0 < Real.exp (x / 2) := Real.exp_pos _
+  have h1 : (1 + x) * (1 - x / 2) * Real.exp (x / 2) ≤
+      (1 + x) * Real.exp (-(x / 2)) * Real.exp (x / 2) := by
+    have hm := mul_le_mul_of_nonneg_left hneg (by linarith : 0 ≤ 1 + x)
+    exact mul_le_mul_of_nonneg_right hm hexp_pos.le
+  have hcancel : (1 + x) * Real.exp (-(x / 2)) * Real.exp (x / 2) = 1 + x := by
+    rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+  have h2 : Real.exp (x / 2) ≤ (1 + x) * (1 - x / 2) * Real.exp (x / 2) := by
+    have := mul_le_mul_of_nonneg_right hprod_ge hexp_pos.le
+    simpa [one_mul] using this
+  linarith
+
+/-- **Concrete Lemma 3.3(b) Butterfly-Routing Average-Load Bound (`ā_j ≤ 2 M + 2 H log(m) / T`).**
+Starting from `λ 0 j = 1` across `m = s.card ≥ 1` links and running `T ≥ 1` rounds with
+`0 ≤ a t j ≤ H`, every link `j ∈ s` obeys the exact average-load upper bound of Lemma 3.3:
+`(∑_{t < T} a t j) / T ≤ 2 * M + 2 * H * log(s.card) / T`. -/
+theorem butterfly_mw_average_load_bound {ι : Type*} (s : Finset ι) {T : ℕ} {H M : ℝ}
+    (hs : s.Nonempty) (hT : 1 ≤ T) (hH : 0 < H) (hM : 0 ≤ M)
+    (lam a : ℕ → ι → ℝ)
+    (hlam0 : ∀ j ∈ s, lam 0 j = 1)
+    (ha_bounds : ∀ t < T, ∀ j ∈ s, 0 ≤ a t j ∧ a t j ≤ H)
+    (hupdate : ∀ t < T, ∀ j ∈ s, lam (t + 1) j = lam t j * (1 + a t j / H))
+    (hprice : ∀ t < T, ∑ j ∈ s, lam t j * a t j ≤ M * ∑ j ∈ s, lam t j) :
+    ∀ j ∈ s, (∑ t ∈ Finset.range T, a t j) / (T : ℝ) ≤
+      2 * M + 2 * H * Real.log (s.card : ℝ) / (T : ℝ) := by
+  have htel := butterfly_mw_telescoping s T hH hM lam a
+    (fun j hj => by rw [hlam0 j hj]; exact zero_le_one)
+    (fun t ht j hj => (ha_bounds t ht j hj).1) hupdate hprice
+  have hsum0 : ∑ j ∈ s, lam 0 j = (s.card : ℝ) := by
+    rw [Finset.sum_congr rfl fun j hj => hlam0 j hj]
+    simp
+  have hsumT_le : ∑ j ∈ s, lam T j ≤ Real.exp (M * (T : ℝ) / H) * (s.card : ℝ) := by
+    rw [← hsum0]
+    exact htel.2.2
+  have hlam_nonneg : ∀ t ≤ T, ∀ j ∈ s, 0 ≤ lam t j := by
+    intro t ht
+    induction t with
+    | zero => intro j hj; rw [hlam0 j hj]; exact zero_le_one
+    | succ t ih =>
+      intro j hj
+      have hprev := ih (Nat.le_of_succ_le ht) j hj
+      have ha := (ha_bounds t ht j hj).1
+      rw [hupdate t ht j hj]
+      positivity
+  intro j hj
+  have hprod_eq : ∀ t ≤ T, lam t j = ∏ r ∈ Finset.range t, (1 + a r j / H) := by
+    intro t ht
+    induction t with
+    | zero => simp [hlam0 j hj]
+    | succ t ih =>
+      rw [hupdate t ht j hj, ih (Nat.le_of_succ_le ht), Finset.prod_range_succ]
+  have hlamT_ge : Real.exp ((∑ t ∈ Finset.range T, a t j) / (2 * H)) ≤ lam T j := by
+    have hstep : ∀ t ≤ T, Real.exp ((∑ r ∈ Finset.range t, a r j) / (2 * H)) ≤ lam t j := by
+      intro t ht
+      induction t with
+      | zero => simp [hlam0 j hj]
+      | succ t ih =>
+        have ht_lt : t < T := Nat.lt_of_succ_le ht
+        rw [Finset.sum_range_succ, add_div, Real.exp_add, hupdate t ht_lt j hj]
+        have hprev := ih (Nat.le_of_lt ht_lt)
+        have hbounds := ha_bounds t ht_lt j hj
+        have hfac : Real.exp (a t j / (2 * H)) ≤ 1 + a t j / H := by
+          have hrew : a t j / (2 * H) = (a t j / H) / 2 := by ring
+          rw [hrew]
+          exact exp_half_le_one_add (div_nonneg hbounds.1 hH.le) ((div_le_one hH).2 hbounds.2)
+        exact mul_le_mul hprev hfac (Real.exp_pos _).le (hlam_nonneg t (Nat.le_of_lt ht_lt) j hj)
+    exact hstep T (le_refl T)
+  have hlamT_le : lam T j ≤ Real.exp (M * (T : ℝ) / H) * (s.card : ℝ) :=
+    le_trans (Finset.single_le_sum (fun k hk => hlam_nonneg T (le_refl T) k hk) hj) hsumT_le
+  have hcard_pos : (0 : ℝ) < (s.card : ℝ) := Nat.cast_pos.2 (Finset.card_pos.2 hs)
+  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.2 hT
+  have hcomb : Real.exp ((∑ t ∈ Finset.range T, a t j) / (2 * H)) ≤
+      Real.exp (M * (T : ℝ) / H + Real.log (s.card : ℝ)) := by
+    rw [Real.exp_add, Real.exp_log hcard_pos]
+    exact le_trans hlamT_ge hlamT_le
+  have hlog := Real.exp_le_exp.1 hcomb
+  have hmul := mul_le_mul_of_nonneg_left hlog (by positivity : 0 ≤ 2 * H / (T : ℝ))
+  have hlhs : (2 * H / (T : ℝ)) * ((∑ t ∈ Finset.range T, a t j) / (2 * H)) =
+      (∑ t ∈ Finset.range T, a t j) / (T : ℝ) := by
+    field_simp [hH.ne', hT_pos.ne']
+  have hrhs : (2 * H / (T : ℝ)) * (M * (T : ℝ) / H + Real.log (s.card : ℝ)) =
+      2 * M + 2 * H * Real.log (s.card : ℝ) / (T : ℝ) := by
+    field_simp [hH.ne', hT_pos.ne']
+  linarith
+
+/-- **Concrete Potential-Drop Multiplicative-Weights Telescoping Inequality:**
+If `0 ≤ η ≤ 1`, `0 ≤ ∑ w 0`, and `∑ w (t + 1) ≤ (1 - η) * ∑ w t` for all `t < T`, then
+`∑ w T ≤ (1 - η)^T * ∑ w 0 ≤ exp(-η * T) * ∑ w 0`. -/
+theorem multiplicative_weights_potential_drop {ι : Type*} (s : Finset ι) (T : ℕ) {η : ℝ}
+    (_hη0 : 0 ≤ η) (hη1 : η ≤ 1) (w : ℕ → ι → ℝ)
+    (hw0 : 0 ≤ ∑ i ∈ s, w 0 i)
+    (hdrop : ∀ t < T, ∑ i ∈ s, w (t + 1) i ≤ (1 - η) * ∑ i ∈ s, w t i) :
+    ∑ i ∈ s, w T i ≤ (1 - η) ^ T * ∑ i ∈ s, w 0 i ∧
+    ∑ i ∈ s, w T i ≤ Real.exp (-η * (T : ℝ)) * ∑ i ∈ s, w 0 i := by
+  have hpow : ∀ t ≤ T, ∑ i ∈ s, w t i ≤ (1 - η) ^ t * ∑ i ∈ s, w 0 i := by
+    intro t ht
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      have h1 := hdrop t ht
+      have h2 := ih (Nat.le_of_succ_le ht)
+      calc
+        ∑ i ∈ s, w (t + 1) i ≤ (1 - η) * ∑ i ∈ s, w t i := h1
+        _ ≤ (1 - η) * ((1 - η) ^ t * ∑ i ∈ s, w 0 i) :=
+              mul_le_mul_of_nonneg_left h2 (sub_nonneg.2 hη1)
+        _ = (1 - η) ^ (t + 1) * ∑ i ∈ s, w 0 i := by rw [pow_succ']; ring
+  have hT := hpow T (le_refl T)
+  have hexp : (1 - η) ^ T ≤ Real.exp (-η * (T : ℝ)) := by
+    have h1 : 1 - η ≤ Real.exp (-η) := by
+      have := Real.add_one_le_exp (-η)
+      linarith
+    calc
+      (1 - η) ^ T ≤ (Real.exp (-η)) ^ T := pow_le_pow_left₀ (sub_nonneg.2 hη1) h1 T
+      _ = Real.exp ((T : ℝ) * (-η)) := (Real.exp_nat_mul (-η) T).symm
+      _ = Real.exp (-η * (T : ℝ)) := by congr 1; ring
+  exact ⟨hT, le_trans hT (mul_le_mul_of_nonneg_right hexp hw0)⟩
 
 end Pillar2
 
@@ -2034,6 +2798,329 @@ theorem integer_output_isolation_from_quarter_bound (y fx : ℤ) (g : ℂ)
     have ⟨hl, hr⟩ := abs_lt.1 hint
     omega
   omega
+
+/-! ### Pillar 3 Concrete Mathematical Engines (§§4.2–4.5) -/
+
+/-- **Concrete Lemma 4.3(a) Vandermonde Projection Nonvanishing (`Polynomial.card_roots'`).**
+Over any field `K` (e.g., `ℝ` or `ℂ`), for any nonzero tuple `u : Fin b → K` (`b ≥ 1`), the
+Vandermonde projection polynomial `ℓ_t(u) = ∑_{j=0}^{b-1} t^j u_j` has at most `b - 1` roots;
+consequently, among ANY `b` distinct evaluation points `T : Finset K` (`b ≤ T.card`), at least one
+`t ∈ T` satisfies `∑ j : Fin b, t ^ j.1 * u j ≠ 0`! -/
+theorem vandermonde_projection_nonvanishing {K : Type*} [Field K] [DecidableEq K]
+    {b : ℕ} (u : Fin b → K) (hu : u ≠ 0) (T : Finset K) (hT : b ≤ T.card) :
+    ∃ t ∈ T, ∑ j : Fin b, t ^ j.1 * u j ≠ 0 := by
+  let P : Polynomial K := ∑ j : Fin b, Polynomial.C (u j) * Polynomial.X ^ j.1
+  have hcoeff : ∀ k : ℕ, P.coeff k = if h : k < b then u ⟨k, h⟩ else 0 := by
+    intro k
+    dsimp only [P]
+    change (Polynomial.lcoeff K k) (∑ j : Fin b, Polynomial.C (u j) * Polynomial.X ^ j.1) = _
+    rw [map_sum]
+    have hterm : ∀ j : Fin b, (Polynomial.C (u j) * Polynomial.X ^ j.1).coeff k =
+        if j.1 = k then u j else 0 := by
+      intro j
+      rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+      by_cases hjk : j.1 = k
+      · rw [ite_eq_left hjk.symm, ite_eq_left hjk, mul_one]
+      · rw [ite_eq_right (Ne.symm hjk), ite_eq_right hjk, mul_zero]
+    change ∑ j : Fin b, (Polynomial.C (u j) * Polynomial.X ^ j.1).coeff k = _
+    simp_rw [hterm]
+    split_ifs with hk
+    · rw [Finset.sum_eq_single ⟨k, hk⟩]
+      · simp
+      · intro j _ hne
+        have : j.1 ≠ k := fun h => hne (Fin.ext h)
+        rw [ite_eq_right this]
+      · intro hnot; exact absurd (Finset.mem_univ _) hnot
+    · refine Finset.sum_eq_zero fun j _ => ?_
+      have : j.1 ≠ k := fun h => hk (h ▸ j.2)
+      rw [ite_eq_right this]
+  have hP_ne : P ≠ 0 := by
+    intro h0
+    apply hu
+    funext j
+    have h := congrArg (fun q : Polynomial K => q.coeff j.1) h0
+    rw [hcoeff j.1, dite_eq_left j.2, Polynomial.coeff_zero] at h
+    exact h
+  have hb_pos : 1 ≤ b := by
+    by_contra hb0
+    have hb : b = 0 := by omega
+    subst hb
+    exact hu (funext fun j => j.elim0)
+  have hdeg : P.natDegree ≤ b - 1 := by
+    rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
+    intro k hk
+    rw [hcoeff k, dite_eq_right (by omega)]
+  have hroots_card : P.roots.toFinset.card ≤ b - 1 :=
+    le_trans (Multiset.toFinset_card_le P.roots) (le_trans (Polynomial.card_roots' P) hdeg)
+  have hlt : P.roots.toFinset.card < T.card := by omega
+  have hex : (T \ P.roots.toFinset).Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hemp
+    have hsub : T ⊆ P.roots.toFinset := Finset.sdiff_eq_empty_iff_subset.1 hemp
+    have := Finset.card_le_card hsub
+    omega
+  rcases hex with ⟨t, ht⟩
+  rw [Finset.mem_sdiff] at ht
+  refine ⟨t, ht.1, ?_⟩
+  intro hsum0
+  have heval : P.eval t = 0 := by
+    dsimp only [P]
+    have hsum := map_sum (Polynomial.evalRingHom t)
+      (fun j : Fin b => Polynomial.C (u j) * Polynomial.X ^ j.1) Finset.univ
+    change (Polynomial.evalRingHom t) _ = 0
+    rw [hsum]
+    have hrew : ∑ j : Fin b, (Polynomial.evalRingHom t) (Polynomial.C (u j) * Polynomial.X ^ j.1) =
+        ∑ j : Fin b, t ^ j.1 * u j := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      change (Polynomial.C (u j) * Polynomial.X ^ j.1).eval t = t ^ j.1 * u j
+      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+      ring
+    rw [hrew]
+    exact hsum0
+  exact ht.2 (Multiset.mem_toFinset.2 ((Polynomial.mem_roots hP_ne).2 heval))
+
+/-- **Concrete Lemma 4.3(b) Separating Vandermonde Projection for Any `M` Distinct Points.**
+Given `M` pairwise distinct points `pts : Fin M → (Fin b → K)` and any finite evaluation set
+`T : Finset K` with `(b - 1) * Nat.choose M 2 < T.card`, there exists `t ∈ T` such that the
+Vandermonde projection `r ↦ ∑ j : Fin b, t ^ j.1 * pts r j` maps all `M` points to pairwise
+distinct scalars! -/
+theorem vandermonde_separates_finite_points {K : Type*} [Field K] [DecidableEq K]
+    {b M : ℕ} (pts : Fin M → (Fin b → K)) (hinj : Function.Injective pts)
+    (T : Finset K) (hT : (b - 1) * Nat.choose M 2 < T.card) :
+    ∃ t ∈ T, Function.Injective (fun r : Fin M => ∑ j : Fin b, t ^ j.1 * pts r j) := by
+  let Pairs : Finset (Fin M × Fin M) := Finset.univ.filter fun p => p.1 < p.2
+  have hPairs_card : Pairs.card = Nat.choose M 2 := by
+    let e : Pairs ≃ {s : Finset (Fin M) // s ∈ (Finset.univ : Finset (Fin M)).powersetCard 2} :=
+      { toFun := fun ⟨⟨r, r'⟩, hrr'⟩ =>
+          ⟨{r, r'}, Finset.mem_powersetCard.2 ⟨Finset.subset_univ _,
+            Finset.card_pair (ne_of_lt (Finset.mem_filter.1 hrr').2)⟩⟩
+        invFun := fun ⟨s, hs⟩ =>
+          have hs2 : s.card = 2 := (Finset.mem_powersetCard.1 hs).2
+          have hne : s.Nonempty := Finset.card_pos.1 (by omega)
+          let r := s.min' hne
+          let r' := s.max' hne
+          ⟨(r, r'), Finset.mem_filter.2 ⟨Finset.mem_univ _, by
+            have hle : r ≤ r' := Finset.min'_le s r' (Finset.max'_mem s hne)
+            refine lt_of_le_of_ne hle fun hEq => ?_
+            have hsub : s ⊆ {r} := fun x hx => by
+              rw [Finset.mem_singleton]
+              have h1 : r ≤ x := Finset.min'_le s x hx
+              have h2 : x ≤ r' := Finset.le_max' s x hx
+              have hEq' : r = r' := hEq
+              rw [← hEq'] at h2
+              exact le_antisymm h2 h1
+            have := Finset.card_le_card hsub
+            simp at this
+            omega⟩⟩
+        left_inv := by
+          rintro ⟨⟨r, r'⟩, hrr'⟩
+          have hlt : r < r' := (Finset.mem_filter.1 hrr').2
+          have hne_pair : ({r, r'} : Finset (Fin M)).Nonempty := by simp
+          apply Subtype.ext
+          apply Prod.ext
+          · change ({r, r'} : Finset (Fin M)).min' hne_pair = r
+            apply le_antisymm
+            · exact Finset.min'_le _ _ (Finset.mem_insert_self r _)
+            · refine Finset.le_min' _ _ _ fun x hx => ?_
+              rcases Finset.mem_insert.1 hx with hxr | hx'
+              · rw [hxr]
+              · rw [Finset.mem_singleton.1 hx']; exact le_of_lt hlt
+          · change ({r, r'} : Finset (Fin M)).max' hne_pair = r'
+            apply le_antisymm
+            · refine Finset.max'_le _ _ _ fun x hx => ?_
+              rcases Finset.mem_insert.1 hx with hxr | hx'
+              · rw [hxr]; exact le_of_lt hlt
+              · rw [Finset.mem_singleton.1 hx']
+            · exact Finset.le_max' _ _ (Finset.mem_insert_of_mem (Finset.mem_singleton_self r'))
+        right_inv := by
+          rintro ⟨s, hs⟩
+          have hs2 : s.card = 2 := (Finset.mem_powersetCard.1 hs).2
+          have hne : s.Nonempty := Finset.card_pos.1 (by omega)
+          apply Subtype.ext
+          have hlt : s.min' hne < s.max' hne := by
+            have hle := Finset.min'_le s (s.max' hne) (Finset.max'_mem s hne)
+            refine lt_of_le_of_ne hle fun hEq => ?_
+            have hsub : s ⊆ {s.min' hne} := fun x hx => by
+              rw [Finset.mem_singleton]
+              exact le_antisymm (hEq ▸ Finset.le_max' s x hx) (Finset.min'_le s x hx)
+            have := Finset.card_le_card hsub
+            simp at this; omega
+          have hsub : ({s.min' hne, s.max' hne} : Finset (Fin M)) ⊆ s := by
+            intro x hx
+            rcases Finset.mem_insert.1 hx with rfl | hx'
+            · exact Finset.min'_mem s hne
+            · rw [Finset.mem_singleton.1 hx']; exact Finset.max'_mem s hne
+          exact Finset.eq_of_subset_of_card_le hsub (by rw [Finset.card_pair (ne_of_lt hlt), hs2]) }
+    have hcard := Fintype.card_congr e
+    rw [Fintype.card_coe, Fintype.card_coe, Finset.card_powersetCard, Finset.card_univ,
+      Fintype.card_fin] at hcard
+    exact hcard
+  let BadPair : Fin M × Fin M → Finset K := fun p =>
+    T.filter fun t => ∑ j : Fin b, t ^ j.1 * pts p.1 j = ∑ j : Fin b, t ^ j.1 * pts p.2 j
+  have hbad_le : ∀ p ∈ Pairs, (BadPair p).card ≤ b - 1 := by
+    intro p hp
+    have hlt : p.1 < p.2 := (Finset.mem_filter.1 hp).2
+    have hdiff_ne : (fun j : Fin b => pts p.1 j - pts p.2 j) ≠ 0 := by
+      intro h0
+      apply ne_of_lt hlt
+      apply hinj
+      funext j
+      exact sub_eq_zero.1 (congrFun h0 j)
+    by_contra hgt
+    push Not at hgt
+    have hb_le : b ≤ (BadPair p).card := by
+      by_cases hb0 : b = 0
+      · omega
+      · omega
+    rcases vandermonde_projection_nonvanishing (fun j => pts p.1 j - pts p.2 j) hdiff_ne
+        (BadPair p) hb_le with ⟨t, ht_bad, ht_ne⟩
+    have hEq := (Finset.mem_filter.1 ht_bad).2
+    apply ht_ne
+    calc
+      ∑ j : Fin b, t ^ j.1 * (pts p.1 j - pts p.2 j)
+          = (∑ j : Fin b, t ^ j.1 * pts p.1 j) - (∑ j : Fin b, t ^ j.1 * pts p.2 j) := by
+            rw [← Finset.sum_sub_distrib]
+            exact Finset.sum_congr rfl fun j _ => mul_sub _ _ _
+      _ = 0 := sub_eq_zero.2 hEq
+  let BadAll : Finset K := Pairs.biUnion BadPair
+  have hBad_lt : BadAll.card < T.card := by
+    calc
+      BadAll.card ≤ ∑ p ∈ Pairs, (BadPair p).card := Finset.card_biUnion_le
+      _ ≤ ∑ _p ∈ Pairs, (b - 1) := Finset.sum_le_sum fun p hp => hbad_le p hp
+      _ = Pairs.card * (b - 1) := by simp
+      _ = (b - 1) * Nat.choose M 2 := by rw [hPairs_card, Nat.mul_comm]
+      _ < T.card := hT
+  have hne : (T \ BadAll).Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hemp
+    have := Finset.card_le_card (Finset.sdiff_eq_empty_iff_subset.1 hemp)
+    omega
+  rcases hne with ⟨t, ht⟩
+  rw [Finset.mem_sdiff] at ht
+  refine ⟨t, ht.1, fun r₁ r₂ hEq => ?_⟩
+  by_contra hne_r
+  rcases lt_or_gt_of_ne hne_r with h12 | h21
+  · exact ht.2 (Finset.mem_biUnion.2 ⟨(r₁, r₂), Finset.mem_filter.2 ⟨Finset.mem_univ _, h12⟩,
+      Finset.mem_filter.2 ⟨ht.1, hEq⟩⟩)
+  · exact ht.2 (Finset.mem_biUnion.2 ⟨(r₂, r₁), Finset.mem_filter.2 ⟨Finset.mem_univ _, h21⟩,
+      Finset.mem_filter.2 ⟨ht.1, hEq.symm⟩⟩)
+
+/-- **Concrete Theorem 1.4(iv)(a) Universal-Quartic Division-Elimination Equivalence.**
+For any `t ≠ 0` and any function/polynomial `Q`, eliminating division by `t` via an auxiliary
+variable `s` constrained by `s * t = 1` is exact:
+`(∃ s, s * t = 1 ∧ Q x a s v = 0) ↔ Q x a t⁻¹ v = 0`. -/
+theorem division_elimination_equiv {α β γ : Type*}
+    (Q : α → β → ℝ → γ → ℝ) (x : α) (a : β) {t : ℝ} (ht : t ≠ 0) (v : γ) :
+    (∃ s : ℝ, s * t = 1 ∧ Q x a s v = 0) ↔ Q x a t⁻¹ v = 0 := by
+  constructor
+  · rintro ⟨s, hst, hQ⟩
+    have hs : s = t⁻¹ := by
+      calc
+        s = s * (t * t⁻¹) := by rw [mul_inv_cancel₀ ht, mul_one]
+        _ = (s * t) * t⁻¹ := by ring
+        _ = t⁻¹ := by rw [hst, one_mul]
+    rwa [hs] at hQ
+  · intro hQ
+    exact ⟨t⁻¹, inv_mul_cancel₀ ht, hQ⟩
+
+/-- **Concrete Theorem 1.4(iv)(b) Division-Free Universal-Quartic Equivalence.**
+For any violation function `h : ℝ → α → ℝ` (representing `h(t⁻¹, v)` evaluated at reciprocal scale
+`s = t⁻¹`), universal nonpositivity across all nonzero scales `t ≠ 0` is identically equivalent to
+strict positivity of a single division-free sum of squares of quadratic equations:
+`(∀ t ≠ 0, ∀ v, h t⁻¹ v ≤ 0) ↔ ∀ t s w u v, 0 < (s * t - 1)^2 + (w - u^2)^2 + (h s v * w - 1)^2`. -/
+theorem universal_quartic_division_free_equiv {α : Type*} (h : ℝ → α → ℝ) :
+    (∀ t : ℝ, t ≠ 0 → ∀ v : α, h t⁻¹ v ≤ 0) ↔
+      ∀ (t s w u : ℝ) (v : α),
+        0 < (s * t - 1) ^ 2 + (w - u ^ 2) ^ 2 + (h s v * w - 1) ^ 2 := by
+  constructor
+  · intro hle t s w u v
+    have hnn : 0 ≤ (s * t - 1) ^ 2 + (w - u ^ 2) ^ 2 + (h s v * w - 1) ^ 2 := by positivity
+    refine lt_of_le_of_ne hnn (Ne.symm ?_)
+    intro h0
+    have h1 : (s * t - 1) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (s * t - 1), sq_nonneg (w - u ^ 2), sq_nonneg (h s v * w - 1)]
+    have h2 : (w - u ^ 2) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (s * t - 1), sq_nonneg (w - u ^ 2), sq_nonneg (h s v * w - 1)]
+    have h3 : (h s v * w - 1) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (s * t - 1), sq_nonneg (w - u ^ 2), sq_nonneg (h s v * w - 1)]
+    have hst : s * t = 1 := sub_eq_zero.1 (sq_eq_zero_iff.1 h1)
+    have ht_ne : t ≠ 0 := fun ht0 => by rw [ht0, mul_zero] at hst; exact zero_ne_one hst
+    have hs : s = t⁻¹ := by
+      calc s = s * (t * t⁻¹) := by rw [mul_inv_cancel₀ ht_ne, mul_one]
+        _ = (s * t) * t⁻¹ := by ring
+        _ = t⁻¹ := by rw [hst, one_mul]
+    have hw : w = u ^ 2 := sub_eq_zero.1 (sq_eq_zero_iff.1 h2)
+    have hhw : h s v * w = 1 := sub_eq_zero.1 (sq_eq_zero_iff.1 h3)
+    rw [hs] at hhw
+    have hw_nn : 0 ≤ w := by rw [hw]; exact sq_nonneg u
+    have hprod : h t⁻¹ v * w ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (hle t ht_ne v) hw_nn
+    linarith
+  · intro hpos t ht v
+    by_contra hgt
+    push Not at hgt
+    have hw_pos : 0 < (h t⁻¹ v)⁻¹ := inv_pos.2 hgt
+    have hspec := hpos t t⁻¹ (h t⁻¹ v)⁻¹ (Real.sqrt (h t⁻¹ v)⁻¹) v
+    rw [inv_mul_cancel₀ ht, sub_self, zero_pow two_ne_zero, zero_add,
+      Real.sq_sqrt hw_pos.le, sub_self, zero_pow two_ne_zero, zero_add,
+      mul_inv_cancel₀ hgt.ne', sub_self, zero_pow two_ne_zero] at hspec
+    exact lt_irrefl 0 hspec
+
+/-- **Concrete Theorem 1.4(iii)–(iv) Exact Quartic Sum-of-Squares System Reduction.**
+Any finite system of real polynomials `q : Fin r → MvPolynomial (Fin n) ℝ` of total degree `≤ 2`
+reduces to a SINGLE real polynomial `S = ∑ i, (q i)^2` of total degree `≤ 4` such that for every
+`z : Fin n → ℝ`:
+1. `S.totalDegree ≤ 4`;
+2. `(∀ i, eval z (q i) = 0) ↔ eval z S = 0`;
+3. `(∃ i, eval z (q i) ≠ 0) ↔ 0 < eval z S`. -/
+theorem quartic_sos_system_reduction {n r : ℕ} (q : Fin r → MvPolynomial (Fin n) ℝ)
+    (hdeg : ∀ i : Fin r, (q i).totalDegree ≤ 2) :
+    let S : MvPolynomial (Fin n) ℝ := ∑ i : Fin r, (q i) ^ 2
+    S.totalDegree ≤ 4 ∧
+    (∀ z : Fin n → ℝ, (∀ i : Fin r, MvPolynomial.eval z (q i) = 0) ↔ MvPolynomial.eval z S = 0) ∧
+    (∀ z : Fin n → ℝ, (∃ i : Fin r, MvPolynomial.eval z (q i) ≠ 0) ↔ 0 < MvPolynomial.eval z S) := by
+  intro S
+  have hS_deg : S.totalDegree ≤ 4 := by
+    dsimp only [S]
+    suffices h : ∀ A : Finset (Fin r), (∑ i ∈ A, (q i) ^ 2).totalDegree ≤ 4 from h Finset.univ
+    intro A
+    induction A using Finset.induction_on with
+    | empty => simp
+    | @insert a A ha ih =>
+      rw [Finset.sum_insert ha]
+      refine le_trans (MvPolynomial.totalDegree_add _ _) (max_le ?_ ih)
+      have hpow := MvPolynomial.totalDegree_pow (q a) 2
+      have := hdeg a
+      omega
+  have hS_eval : ∀ z : Fin n → ℝ,
+      MvPolynomial.eval z S = ∑ i : Fin r, (MvPolynomial.eval z (q i)) ^ 2 := by
+    intro z
+    dsimp only [S]
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun i _ => map_pow _ _ 2
+  have hiff0 : ∀ z : Fin n → ℝ,
+      (∀ i : Fin r, MvPolynomial.eval z (q i) = 0) ↔ MvPolynomial.eval z S = 0 := by
+    intro z
+    rw [hS_eval z, Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg _)]
+    constructor
+    · intro h i _; rw [h i, zero_pow two_ne_zero]
+    · intro h i; exact sq_eq_zero_iff.1 (h i (Finset.mem_univ i))
+  have hiff_pos : ∀ z : Fin n → ℝ,
+      (∃ i : Fin r, MvPolynomial.eval z (q i) ≠ 0) ↔ 0 < MvPolynomial.eval z S := by
+    intro z
+    have hnn : 0 ≤ MvPolynomial.eval z S := by
+      rw [hS_eval z]
+      exact Finset.sum_nonneg fun i _ => sq_nonneg _
+    constructor
+    · rintro ⟨i, hi⟩
+      refine lt_of_le_of_ne hnn (Ne.symm ?_)
+      intro h0
+      exact hi ((hiff0 z).2 h0 i)
+    · intro hpos
+      by_contra hall
+      push Not at hall
+      have h0 := (hiff0 z).1 hall
+      linarith
+  exact ⟨hS_deg, hiff0, hiff_pos⟩
 
 end Pillar3
 
